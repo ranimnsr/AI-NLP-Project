@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/m1/docjson.schema.json",
+  "title": "DocJSON",
+  "description": "Sortie de M1 (compréhension du document), consommée par M2 et M3. Version du contrat : 0.1 (brouillon, à valider avec M2 et M3). Conventions : bbox en points PDF, origine en haut à gauche de la page, [x0, y0, x1, y1] ; order = rang global dans l'ordre de lecture du document, à partir de 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["doc_id", "pages", "route", "blocks"],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "description": "Identifiant stable du document, identique à sources.csv (ex. fr_cerfa_003)."
+    },
+    "pages": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "route": {
+      "enum": ["native", "scan"]
+    },
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/block" }
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id", "page", "order", "type", "lang", "dir", "bbox", "text",
+        "table_html", "alt_text", "numbers", "dates", "confidence", "source"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "^p[1-9][0-9]*_b[0-9]{2,}$",
+          "description": "p<page>_b<index dans la page, 2 chiffres minimum>."
+        },
+        "page": { "type": "integer", "minimum": 1 },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Rang global dans l'ordre de lecture (unique, contigu, croissant dans le tableau blocks)."
+        },
+        "type": {
+          "enum": [
+            "title", "section_header", "paragraph", "list_item", "table",
+            "figure", "form_field", "footer", "header"
+          ]
+        },
+        "lang": { "const": "fr" },
+        "dir": { "const": "ltr" },
+        "bbox": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0 },
+            { "type": "number", "minimum": 0 },
+            { "type": "number", "minimum": 0 },
+            { "type": "number", "minimum": 0 }
+          ],
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x0, y0, x1, y1] en points PDF, origine en haut à gauche."
+        },
+        "text": { "type": "string" },
+        "table_html": { "type": ["string", "null"] },
+        "alt_text": {
+          "type": ["string", "null"],
+          "description": "Toujours null en sortie de M1 (généré plus tard, hors M1)."
+        },
+        "numbers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/number" }
+        },
+        "dates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/date" }
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source": { "enum": ["pdf_text", "docling", "ocr"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "table" } } },
+          "then": { "properties": { "table_html": { "type": "string", "minLength": 1 } } },
+          "else": { "properties": { "table_html": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "type": { "not": { "const": "figure" } } } },
+          "then": { "properties": { "alt_text": { "type": "null" } } }
+        }
+      ]
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw", "value", "unit", "confidence"],
+      "properties": {
+        "raw": { "type": "string", "minLength": 1 },
+        "value": { "type": "number" },
+        "unit": {
+          "type": ["string", "null"],
+          "description": "Code court : EUR, %, jour, mois, an, m2... null si sans unité."
+        },
+        "confidence": {
+          "enum": ["high", "low"],
+          "description": "low si les deux lectures (scan) sont en désaccord."
+        }
+      }
+    },
+    "date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw", "iso"],
+      "properties": {
+        "raw": { "type": "string", "minLength": 1 },
+        "iso": {
+          "type": "string",
+          "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+          "description": "AAAA-MM-JJ, ou AAAA-MM / AAAA si la date est partielle (« mars 2026 »)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "300 euros", "value": 300, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "12 000 €", "value": 12000, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "300 €", "value": 300, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "18 500 €", "value": 18500, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "450 €", "value": 450, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "21 000 €", "value": 21000, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "600 €", "value": 600, "unit": "EUR"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "3 mois", "value": 3, "unit": "mois"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "2 mois", "value": 2, "unit": "mois"}
+{"doc_id": "fr_synth_scan_001", "kind": "number", "raw": "75 %", "value": 75, "unit": "%"}
+{"doc_id": "fr_synth_scan_001", "kind": "date", "raw": "15 mars 2027", "iso": "2027-03-15"}
+{"doc_id": "fr_synth_scan_001", "kind": "date", "raw": "30 avril 2027", "iso": "2027-04-30"}
+{"doc_id": "fr_synth_scan_001", "kind": "date", "raw": "15/03/2027", "iso": "2027-03-15"}

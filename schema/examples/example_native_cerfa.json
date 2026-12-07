@@ -1,0 +1,110 @@
+{
+  "doc_id": "fr_cerfa_example",
+  "pages": 1,
+  "route": "native",
+  "blocks": [
+    {
+      "block_id": "p1_b01",
+      "page": 1,
+      "order": 1,
+      "type": "header",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [36, 20, 200, 48],
+      "text": "N° 99999*01",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 1.0,
+      "source": "pdf_text"
+    },
+    {
+      "block_id": "p1_b02",
+      "page": 1,
+      "order": 2,
+      "type": "title",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72, 60, 523, 92],
+      "text": "Demande d'aide exemple",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 0.95,
+      "source": "docling"
+    },
+    {
+      "block_id": "p1_b03",
+      "page": 1,
+      "order": 3,
+      "type": "paragraph",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72, 110, 523, 160],
+      "text": "Le montant de l'aide est fixé à 150 euros. La demande doit être déposée avant le 1er mars 2026.",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [
+        { "raw": "150 euros", "value": 150, "unit": "EUR", "confidence": "high" }
+      ],
+      "dates": [
+        { "raw": "1er mars 2026", "iso": "2026-03-01" }
+      ],
+      "confidence": 0.95,
+      "source": "pdf_text"
+    },
+    {
+      "block_id": "p1_b04",
+      "page": 1,
+      "order": 4,
+      "type": "form_field",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72, 180, 523, 200],
+      "text": "Nom de naissance : ____________",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 0.9,
+      "source": "docling"
+    },
+    {
+      "block_id": "p1_b05",
+      "page": 1,
+      "order": 5,
+      "type": "table",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72, 220, 523, 320],
+      "text": "Situation | Montant\nSeul | 150 €\nEn couple | 225 €",
+      "table_html": "<table><thead><tr><th>Situation</th><th>Montant</th></tr></thead><tbody><tr><td>Seul</td><td>150 €</td></tr><tr><td>En couple</td><td>225 €</td></tr></tbody></table>",
+      "alt_text": null,
+      "numbers": [
+        { "raw": "150 €", "value": 150, "unit": "EUR", "confidence": "high" },
+        { "raw": "225 €", "value": 225, "unit": "EUR", "confidence": "high" }
+      ],
+      "dates": [],
+      "confidence": 0.85,
+      "source": "docling"
+    },
+    {
+      "block_id": "p1_b06",
+      "page": 1,
+      "order": 6,
+      "type": "footer",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72, 800, 523, 820],
+      "text": "Page 1/1",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 1.0,
+      "source": "pdf_text"
+    }
+  ]
+}

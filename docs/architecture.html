@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture du projet</title>
+<meta name="claude:search" content="Schéma d'architecture d'un assistant pour documents administratifs français en trois modules : compréhension du document, simplification contrôlée, assistant de questions-réponses. Le lecteur voit chaque étape, ce qui est fait ou à faire, et la phase actuelle du projet. Style planche d'architecte, noir sur blanc, avec un seul repère jaune.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : planche technique calme et exacte, pour une étudiante qui doit expliquer son projet.
+   IDEA   : un plan d'architecte : trois étages (M1, M2, M3) reliés par une gaine commune, le contrat DocJSON.
+   PICTURE: le schéma SVG des trois modules, état de chaque boîte, un seul repère jaune « prochaine étape ».
+   COLOUR and TYPE: blanc, noir, plans béton #d8d8d4, jaune sécurité #ffe600 sur un seul élément ; Hanken Grotesk.
+   LAYOUT : titre modeste, grand schéma pleine largeur, puis phases, chiffres, tableau par module. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#0b0b0b,#ecece8);--soft:light-dark(#55554f,#a9a9a2);
+--plane:light-dark(#e2e2de,#2c2c2a);--line:light-dark(#0b0b0b,#ecece8);--rule:light-dark(#cfcfca,#3a3a37);--yellow:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:500;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:24px;font-weight:500;margin:0 0 14px}
+p.lead{color:var(--soft);max-width:68ch;margin:0}
+.plan{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-top:28px;overflow-x:auto}
+.plan svg{display:block;width:100%;min-width:760px;height:auto;color:var(--line)}
+.plan svg text{fill:currentColor;font-family:"Hanken Grotesk",system-ui,sans-serif}
+.done{fill:var(--plane);stroke:currentColor;stroke-width:1.5}
+.todo{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:5 4}
+.next{fill:var(--yellow);stroke:#0b0b0b;stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--soft);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:16px;display:inline-block;border:1.5px solid var(--line)}
+.sw.d{background:var(--plane)}.sw.t{border-style:dashed}.sw.n{background:var(--yellow);border-color:#0b0b0b}
+figcaption{font-size:14px;color:var(--soft);margin-top:10px;max-width:80ch}
+.phases{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
+.phases li{padding:14px 12px 4px 0;border-right:1px solid var(--rule);font-size:15px}
+.phases li:last-child{border-right:0}
+.phases b{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+.phases .ok{color:var(--soft)}
+.phases .here{background:var(--yellow);color:#0b0b0b;padding-left:10px}
+.phases .here b{color:#0b0b0b}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.figs div{padding:16px 16px 16px 0;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs strong{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:500;line-height:1.1;white-space:nowrap}
+.figs small{display:block;font-size:14px;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:500;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:700;white-space:nowrap}
+ul.todo-me{margin:0;padding-left:20px;max-width:75ch}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:900px){.phases{grid-template-columns:repeat(3,minmax(0,1fr))}.phases li{border-bottom:1px solid var(--rule)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div{border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){.phases{grid-template-columns:minmax(0,1fr)}.phases li{border-right:0}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<h1>M1 terminé, M2 à mi-chemin, M3 pas commencé</h1>
+<p class="lead">Assistant pour comprendre les documents administratifs français. Trois modules, reliés par un seul contrat : le DocJSON produit par M1. État au 7 décembre 2026 : phase 3 sur 6, développement de M2.</p>
+
+<figure class="plan" style="margin-inline:0">
+<svg viewBox="0 0 1200 640" role="img" aria-label="Schéma : M1 transforme un PDF ou une image en DocJSON ; M2 simplifie les blocs du DocJSON puis les vérifie avec des règles et un juge LLM ; M3 indexera le DocJSON et les simplifications pour répondre aux questions avec citations, à l'écrit et à la voix. M1 est fait, le vérificateur de M2 est fait, le générateur de M2 est la prochaine étape, M3 est à faire.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-size="30" font-weight="500"><text x="20" y="98">M1</text><text x="20" y="318">M2</text><text x="20" y="538">M3</text></g>
+<g font-size="12" fill="currentColor" text-anchor="end"><text x="1180" y="44">Compréhension du document : fait</text><text x="1180" y="264">Simplification contrôlée : en cours</text><text x="1180" y="484">Assistant questions-réponses (RAG) : à faire</text></g>
+<g id="boxes" font-size="12.5" text-anchor="middle"></g>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M1105 116V200H100V528H126" marker-end="url(#ar)"/>
+<path d="M100 308H126" marker-end="url(#ar)"/>
+<path d="M1105 336V440H205V496" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<path d="M925 336V376H385V340" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+</g>
+<g font-size="12" text-anchor="middle">
+<text x="600" y="192">DocJSON validé : block_id, type, texte, page, bbox (contrat partagé, lang = fr)</text>
+<text x="655" y="394">si refus : nouvel essai avec la liste des erreurs (2 au plus), sinon on garde l'original</text>
+<text x="655" y="432">textes simplifiés, reliés par block_id</text>
+</g>
+</svg>
+<div class="legend"><span><i class="sw d"></i>fait et testé</span><span><i class="sw t"></i>à faire</span><span><i class="sw n"></i>prochaine étape</span></div>
+<figcaption>Le DocJSON de M1 n'est jamais modifié : M2 écrit un fichier séparé, et M3 lira les deux. Toute modification du contrat touche donc les trois modules.</figcaption>
+</figure>
+</section>
+
+<section class="band">
+<h2>Les six phases du projet</h2>
+<ol class="phases">
+<li class="ok"><b>Phase 1</b>Audit ✓</li>
+<li class="ok"><b>Phase 2</b>Conception M2 ✓</li>
+<li class="here"><b>Phase 3 · ici</b>Développement M2</li>
+<li><b>Phase 4</b>Module M3</li>
+<li><b>Phase 5</b>Intégration</li>
+<li><b>Phase 6</b>Évaluation finale</li>
+</ol>
+</section>
+
+<section class="band">
+<h2>Chiffres mesurés</h2>
+<div class="figs">
+<div><strong>137</strong><small>tests automatiques, dont 134 rapides qui passent tous (3 lents avec Docling)</small></div>
+<div><strong>40</strong><small>documents dans le corpus : 10 de développement, 30 de test gelés jusqu'à la fin</small></div>
+<div><strong>19 / 19</strong><small>erreurs attrapées par le vérificateur M2 (règles + juge), sur 37 cas</small></div>
+<div><strong>0 / 16</strong><small>fausse alerte sur les simplifications correctes de ces mêmes 37 cas</small></div>
+</div>
+<p class="note">Les 37 cas ont été écrits par nous, en même temps que les règles : ces scores sont optimistes. M1 n'a pas encore de score sur le corpus réel, car les documents de développement ne sont pas encore annotés.</p>
+</section>
+
+<section class="band">
+<h2>Module par module</h2>
+<table class="stack">
+<thead><tr><th>Module</th><th>Fait</th><th>À faire</th><th>Points ouverts</th></tr></thead>
+<tbody>
+<tr><td>M1</td><td>Pipeline complet (PyMuPDF, Docling, RapidOCR), entrée image, règles R1–R7 et R5b, nombres et dates, validation par schéma, outils d'évaluation</td><td>Évaluer sur les documents de développement annotés</td><td>Texte imprimé sur une grande image perdu ; pas de niveaux de titres ; ordre de lecture des Cerfa à plusieurs colonnes</td></tr>
+<tr><td>M2</td><td>Extraction des faits (<code>m2/facts.py</code>), vérificateur à règles (<code>m2/verify.py</code>), juge LLM qwen3.8-27b (<code>m2/judge.py</code>), appel Groq (<code>m2/llm.py</code>)</td><td>Générateur gpt-oss-120b et prompt, boucle générer → vérifier → réessayer, sortie <code>outputs/m2/&lt;doc_id&gt;.json</code>, essai sur environ 30 paragraphes</td><td>Le juge est un modèle « Preview » chez Groq : il peut être retiré (modèle changeable par <code>M2_JUDGE_MODEL</code>)</td></tr>
+<tr><td>M3</td><td>—</td><td>Index et recherche dans les blocs, réponses avec citations (page, block_id), interface accessible, voix (Whisper via Groq pour l'écoute, Piper en local pour la lecture : licences à vérifier)</td><td>Choix techniques à valider lors de la phase 4</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="band">
+<h2>Ce qui dépend de toi</h2>
+<ul class="todo-me">
+<li>Corriger <code>eval/annotations/fr_sp_003.jsonl</code> : il est encore identique au brouillon, donc ses scores parfaits ne valent rien.</li>
+<li>Annoter 3 ou 4 documents de développement pour mesurer M1 sur de vrais documents.</li>
+<li>Ne pas ouvrir les 30 documents de test avant l'évaluation finale.</li>
+</ul>
+<p class="note">En cours en arrière-plan : la seconde version du contrôle du sens par modèle NLI local, gardée seulement pour comparaison avec le juge LLM.</p>
+</section>
+
+<script>{
+const B=[
+[130,60,"Entrée","PDF · JPG · PNG · TIFF","done"],[310,60,"Routage","PyMuPDF","done"],[490,60,"Extraction","Docling + RapidOCR","done"],
+[670,60,"Post-traitement","règles R1–R7, R5b","done"],[850,60,"Nombres, dates","validation schéma","done"],[1030,60,"DocJSON","outputs/full","done"],
+[130,280,"Sélection","des blocs","todo"],[310,280,"Générateur","gpt-oss-120b","next"],[490,280,"Règles","faits · rôles · liens","done"],
+[670,280,"Juge LLM","qwen3.8-27b","done"],[850,280,"Décision","4 statuts","done"],[1030,280,"Sortie JSON","outputs/m2","todo"],
+[130,500,"Index","des blocs","todo"],[310,500,"Recherche","dans les blocs","todo"],[490,500,"Réponse LLM","+ citations","todo"],
+[670,500,"Interface","accessible","todo"],[850,500,"Voix","Whisper · Piper","todo"]];
+const g=document.getElementById("boxes"),NS="http://www.w3.org/2000/svg";
+const mk=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e};
+B.forEach(([x,y,a,b,c],i)=>{
+  g.appendChild(mk("rect",{x,y,width:150,height:56,class:c}));
+  const col=c==="next"?{style:"fill:#0b0b0b"}:{};
+  g.appendChild(mk("text",{x:x+75,y:y+24,"font-weight":"700",...col},a));
+  g.appendChild(mk("text",{x:x+75,y:y+42,...col},b));
+  const n=B[i+1];
+  if(n&&n[1]===y)g.appendChild(mk("path",{d:`M${x+150} ${y+28}H${n[0]-4}`,fill:"none",stroke:"currentColor","stroke-width":1.5,"marker-end":"url(#ar)"}));
+});
+const r=mk("rect",{x:310,y:254,width:150,height:20,fill:"#ffe600"});g.appendChild(r);
+g.appendChild(mk("text",{x:385,y:268,style:"fill:#0b0b0b","font-size":"11.5"},"prochaine étape"));
+}</script>
+</body>
+</html>

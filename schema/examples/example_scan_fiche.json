@@ -1,0 +1,76 @@
+{
+  "doc_id": "fr_scan_example",
+  "pages": 2,
+  "route": "scan",
+  "blocks": [
+    {
+      "block_id": "p1_b01",
+      "page": 1,
+      "order": 1,
+      "type": "section_header",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [70.5, 88.0, 410.2, 110.4],
+      "text": "Qui peut en bénéficier ?",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 0.91,
+      "source": "ocr"
+    },
+    {
+      "block_id": "p1_b02",
+      "page": 1,
+      "order": 2,
+      "type": "list_item",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [84.0, 120.0, 520.0, 152.5],
+      "text": "Vous avez au moins 18 ans et vos ressources ne dépassent pas 1 200 € par mois.",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [
+        { "raw": "18 ans", "value": 18, "unit": "an", "confidence": "high" },
+        { "raw": "1 200 €", "value": 1200, "unit": "EUR", "confidence": "low" }
+      ],
+      "dates": [],
+      "confidence": 0.62,
+      "source": "ocr"
+    },
+    {
+      "block_id": "p1_b03",
+      "page": 1,
+      "order": 3,
+      "type": "figure",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72.0, 170.0, 300.0, 330.0],
+      "text": "",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [],
+      "confidence": 0.8,
+      "source": "docling"
+    },
+    {
+      "block_id": "p2_b01",
+      "page": 2,
+      "order": 4,
+      "type": "paragraph",
+      "lang": "fr",
+      "dir": "ltr",
+      "bbox": [72.0, 60.0, 523.0, 98.0],
+      "text": "Mise à jour le 12 janvier 2026.",
+      "table_html": null,
+      "alt_text": null,
+      "numbers": [],
+      "dates": [
+        { "raw": "12 janvier 2026", "iso": "2026-01-12" }
+      ],
+      "confidence": 0.88,
+      "source": "ocr"
+    }
+  ]
+}

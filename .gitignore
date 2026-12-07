@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Les PDF du corpus ne sont pas republiés (règle du projet)
+data/raw/
+data/scans/
+*.pdf
+outputs/
+logs/
+data/extra/
+*.jpg
+*.jpeg

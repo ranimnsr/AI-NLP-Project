@@ -1,0 +1,18 @@
+# Versions vérifiées sur PyPI le 2026-11-28 (licence entre parenthèses, lue dans les métadonnées PyPI)
+pymupdf==2.2          # AGPL-3.0 ou licence commerciale Artifex
+docling==2.154.0      # MIT
+jsonschema==4.26.0    # MIT
+dateparser==1.5.1     # BSD-3-Clause
+pytesseract==0.3.13   # Apache-2.0 (nécessite le binaire Tesseract + modèle fra, non installé)
+pytest==9.2.0         # MIT
+# Évaluation (eval/) — licences lues dans les métadonnées installées le 2026-12-03
+rapidfuzz==3.14.7     # MIT (distances d'édition : CER, WER, ordre de lecture)
+apted==1.0.3          # MIT (distance d'édition d'arbres pour TEDS)
+# Installées avec Docling, utilisées directement : rapidocr 3.10.0 (Apache-2.0, modèles PaddleOCR
+# PP-OCRv6 en ONNX), onnxruntime 1.32.0 (MIT), lxml 6.2.0 (BSD-3-Clause), numpy, pillow
+
+# Notebook de visualisation (notebooks/) — licences lues dans les métadonnées installées le 2026-12-03
+matplotlib==3.11.2    # licence Matplotlib (type PSF)
+ipykernel==7.4.0      # BSD-3-Clause
+nbconvert==7.17.2     # BSD-3-Clause
+nbformat==5.11.1      # BSD-3-Clause
