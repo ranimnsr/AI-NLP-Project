@@ -125,4 +125,5 @@ m2/
 common/docjson.py charger + valider + section de chaque bloc (partagé avec M3)
 eval/m2/          erreurs injectées, paragraphes de dev, résultats
 tests/test_m2_*.py
+1
 ```
