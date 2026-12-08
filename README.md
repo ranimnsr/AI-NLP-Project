@@ -52,7 +52,7 @@ PDF ──► 1. routage (PyMuPDF : couche texte ? images pleine page ?)        
 │   ├── kappa.py             accord inter-annotateurs
 │   └── annotation_log.csv   temps d'annotation
 ├── notebooks/m1_etat_semaines_1_2.ipynb   visualisation
-├── tests/                   137 tests (134 rapides, dont 30 pour M2 sans appel réseau, + 3 « slow » avec Docling)
+├── tests/                   156 tests (153 rapides, dont 36 pour M2 et 13 pour M3 sans appel réseau ni modèle, + 3 « slow » avec Docling)
 └── data/sources.csv         inventaire des 40 documents ; data/raw, data/scans, data/synthetic non versionnés
 ```
 

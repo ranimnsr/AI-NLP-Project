@@ -1,0 +1,25 @@
+{"id": "Q01", "doc_id": "fr_sp_001", "question": "Mon fils de 2 ans est malade, combien de jours de congé puis-je prendre ?", "attendu": ["p2_b16"]}
+{"id": "Q02", "doc_id": "fr_sp_001", "question": "Est-ce que je suis payé pendant le congé pour enfant malade ?", "attendu": ["p2_b24", "p3_b01"]}
+{"id": "Q03", "doc_id": "fr_sp_001", "question": "Mon patron peut-il me refuser ce congé ?", "attendu": ["p2_b22"]}
+{"id": "Q04", "doc_id": "fr_sp_001", "question": "Faut-il une ancienneté minimale dans l'entreprise pour avoir ce congé ?", "attendu": ["p1_b15", "p1_b06"]}
+{"id": "Q05", "doc_id": "fr_sp_001", "question": "Quel justificatif dois-je donner à mon employeur ?", "attendu": ["p1_b21"]}
+{"id": "Q06", "doc_id": "fr_sp_001", "question": "Est-ce que ce congé diminue mes congés payés ?", "attendu": ["p3_b10"]}
+{"id": "Q07", "doc_id": "fr_sp_001", "question": "Je suis en période d'essai, ai-je droit à ce congé ?", "attendu": ["p1_b17"]}
+{"id": "Q08", "doc_id": "fr_sp_001", "question": "Jusqu'à quel âge de l'enfant peut-on prendre ce congé ?", "attendu": ["p1_b09", "p1_b06"]}
+{"id": "Q09", "doc_id": "fr_sp_001", "question": "J'habite en Moselle, est-ce que mon salaire est maintenu ?", "attendu": ["p3_b08", "p3_b07"]}
+{"id": "Q10", "doc_id": "fr_sp_002", "question": "De quand doit dater le contrôle technique pour vendre ma voiture ?", "attendu": ["p2_b01", "p8_b06", "p14_b01", "p1_b17", "p8_b03", "p13_b23"]}
+{"id": "Q11", "doc_id": "fr_sp_002", "question": "Où obtenir le certificat de non-gage ?", "attendu": ["p2_b13", "p2_b16", "p8_b18", "p9_b02", "p14_b13", "p14_b16", "p16_b20"]}
+{"id": "Q12", "doc_id": "fr_sp_002", "question": "Dans quel délai dois-je déclarer la vente de mon véhicule ?", "attendu": ["p3_b03"]}
+{"id": "Q13", "doc_id": "fr_sp_002", "question": "Puis-je vendre une voiture que j'ai en leasing ?", "attendu": ["p1_b15", "p8_b01", "p13_b20"]}
+{"id": "Q14", "doc_id": "fr_sp_002", "question": "Combien de temps l'acheteur peut-il rouler avec le coupon détachable ?", "attendu": ["p6_b23", "p12_b09", "p15_b19"]}
+{"id": "Q15", "doc_id": "fr_sp_002", "question": "Que dois-je écrire sur la carte grise quand je vends ?", "attendu": ["p6_b19", "p12_b06", "p15_b15"]}
+{"id": "Q16", "doc_id": "fr_sp_002", "question": "Combien de temps le code de cession reste-t-il valable ?", "attendu": ["p6_b08"]}
+{"id": "Q17", "doc_id": "fr_sp_002", "question": "Dois-je prévenir mon assurance après la vente ?", "attendu": ["p7_b15", "p13_b12", "p16_b14"]}
+{"id": "Q18", "doc_id": "fr_sp_002", "question": "Quel formulaire faut-il remplir avec l'acheteur ?", "attendu": ["p5_b25", "p5_b26", "p5_b27"]}
+{"id": "Q19", "doc_id": "fr_sp_002", "question": "Peut-on utiliser l'application Simplimmat si on n'habite pas en France ?", "attendu": ["p7_b18", "p9_b06"]}
+{"id": "Q20", "doc_id": "fr_sp_003", "question": "Combien d'heures de nuit faut-il faire pour être travailleur de nuit ?", "attendu": ["p1_b07", "p1_b08", "p1_b06"]}
+{"id": "Q21", "doc_id": "fr_sp_003", "question": "Mon salaire baisse-t-il si je passe sur un poste de jour pendant ma grossesse ?", "attendu": ["p2_b02", "p3_b03", "p2_b04"]}
+{"id": "Q22", "doc_id": "fr_sp_003", "question": "Que se passe-t-il si mon employeur n'a aucun poste de jour à me proposer ?", "attendu": ["p2_b08", "p3_b05", "p2_b09", "p3_b06"]}
+{"id": "Q23", "doc_id": "fr_sp_003", "question": "Qui n'a pas droit à la garantie de rémunération ?", "attendu": ["p2_b16", "p2_b17", "p3_b13"]}
+{"id": "Q24", "doc_id": "fr_sp_003", "question": "Comment demander à ne plus travailler la nuit quand je suis enceinte ?", "attendu": ["p1_b17", "p1_b18", "p1_b12"]}
+{"id": "Q25", "doc_id": "fr_sp_003", "question": "Peut-on m'envoyer dans un autre établissement sans mon accord ?", "attendu": ["p1_b24", "p3_b01"]}

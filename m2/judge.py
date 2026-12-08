@@ -62,7 +62,7 @@ def judge(original: str, simplified: str, model: str | None = None) -> Judgment:
     # 2e essai en texte libre, l'objet JSON est alors extrait par parse().
     for json_mode in (True, False):
         try:
-            verdict, problems = parse(chat(messages, model, json_mode=json_mode))
+            verdict, problems = parse(chat(messages, model, json_mode=json_mode, max_tokens=2000))
             return Judgment(verdict, problems, model)
         except (LLMError, ValueError) as e:
             last = str(e)

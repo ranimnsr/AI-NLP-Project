@@ -16,3 +16,6 @@ matplotlib==3.11.2    # licence Matplotlib (type PSF)
 ipykernel==7.4.0      # BSD-3-Clause
 nbconvert==7.17.2     # BSD-3-Clause
 nbformat==5.11.1      # BSD-3-Clause
+
+# Module 3 (m3/) — vérifié sur PyPI le 2026-12-07
+gradio==6.33.0        # Apache-2.0 (interface ; installe fastapi, uvicorn, starlette…)

@@ -18,30 +18,36 @@ class LLMError(RuntimeError):
     """Appel impossible (clé absente, réseau, quota, réponse invalide)."""
 
 
-def _body(model: str, messages: list[dict], temperature: float, max_tokens: int, json_mode: bool) -> dict:
+def _body(model: str, messages: list[dict], temperature: float, max_tokens: int, json_mode: bool,
+          reasoning_effort: str = "medium") -> dict:
     body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     if model.startswith("openai/gpt-oss"):
-        body["reasoning_effort"] = "medium"      # raisonnement interne, non renvoyé dans content
+        body["reasoning_effort"] = reasoning_effort   # raisonnement interne : il consomme aussi max_tokens
     elif model.startswith("qwen/"):
         body["reasoning_format"] = "hidden"      # ne pas mélanger le raisonnement à la réponse
     return body
 
 
 def chat(messages: list[dict], model: str, *, temperature: float = 0.0, max_tokens: int = 800,
-         json_mode: bool = False, timeout: float = 120, retries: int = 3) -> str:
-    """Renvoie le texte de la réponse. Réessaie sur 429 (quota) et 5xx ; lève LLMError sinon."""
+         json_mode: bool = False, reasoning_effort: str = "medium", timeout: float = 120, retries: int = 3) -> str:
+    """Renvoie le texte de la réponse. Réessaie sur 429 (quota) et 5xx ; lève LLMError sinon,
+    y compris pour une réponse vide (le raisonnement interne a pu épuiser max_tokens)."""
     key = os.environ.get("GROQ_API_KEY")
     if not key:
         raise LLMError("variable d'environnement GROQ_API_KEY absente")
-    data = json.dumps(_body(model, messages, temperature, max_tokens, json_mode)).encode("utf-8")
+    data = json.dumps(_body(model, messages, temperature, max_tokens, json_mode, reasoning_effort)).encode("utf-8")
     req = urllib.request.Request(API_URL, data=data, headers={
         "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "m2-simplification"})
     for attempt in range(retries + 1):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.load(r)["choices"][0]["message"]["content"].strip()
+                choice = json.load(r)["choices"][0]
+            content = (choice["message"].get("content") or "").strip()
+            if not content:
+                raise LLMError(f"réponse vide (finish_reason = {choice.get('finish_reason')})")
+            return content
         except urllib.error.HTTPError as e:
             if (e.code == 429 or e.code >= 500) and attempt < retries:
                 wait = e.headers.get("retry-after")

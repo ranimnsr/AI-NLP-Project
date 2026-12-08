@@ -1,6 +1,6 @@
 # Module 2 — Simplification contrôlée : conception
 
-État : conception validée le 2026-12-07. Fait : vérificateur déterministe (`m2/facts.py`, `m2/verify.py`) et contrôle du sens par un LLM juge (`m2/judge.py`, `m2/llm.py`), § 8. À faire : générateur, boucle, sortie.
+État : conception validée le 2026-12-07. Fait : vérificateur déterministe (`m2/facts.py`, `m2/verify.py`) et contrôle du sens par un LLM juge (`m2/judge.py`, `m2/llm.py`), § 8. Premier générateur et boucle faits (`m2/simplify.py`, § 10). À faire : essai sur environ 30 paragraphes de dev avec relecture humaine.
 Périmètre : **français uniquement** (décision du 2026-12-07). Le contrat DocJSON (`lang = "fr"`, `dir = "ltr"`) ne change donc pas.
 
 ## 1. Principe
@@ -119,11 +119,20 @@ m2/
 ├── verify.py     règles + appel optionnel du juge       [fait]
 ├── llm.py        chat() : API Groq (urllib)            [fait]
 ├── judge.py      contrôle du sens par LLM juge          [fait]
-├── prompts/      simplify_fr.txt
-├── simplify.py   boucle générer -> vérifier -> décider
-└── cli.py        python -m m2.cli outputs/full/<doc_id>.json
+├── prompts/      simplify_fr.txt                        [fait]
+└── simplify.py   boucle générer -> vérifier -> décider  [fait]
+                  python -m m2.simplify outputs/full/<doc_id>.json [--limit N]
 common/docjson.py charger + valider + section de chaque bloc (partagé avec M3)
 eval/m2/          erreurs injectées, paragraphes de dev, résultats
 tests/test_m2_*.py
 1
 ```
+
+## 10. Premier essai de bout en bout (2026-12-07, `fr_sp_001`, 10 premiers paragraphes)
+
+`python -m m2.simplify outputs/full/fr_sp_001.json --limit 8` → `outputs/m2/fr_sp_001.json` : 5 VALIDATED, 5 UNCHANGED, 0 NEEDS_REVIEW, 0 REJECTED, 27 s.
+- Panne trouvée et corrigée : avec `reasoning_effort = "medium"` et 1 500 jetons, gpt-oss-120b a dépensé tous ses jetons à raisonner (`reasoning_tokens = 1498`) et a renvoyé une réponse **vide**. Une réponse vide est maintenant une erreur (nouvel essai) ; le générateur raisonne en `low` avec 4 000 jetons.
+- La boucle a servi : p1_b13, 1er essai refusé par le juge (un lien attribué au mauvais congé), 2e essai validé.
+- Défauts vus à la relecture, **non détectés** : « quel que soit son ancienneté » (faute d'accord) ; p1_b13 validé alors que les deux liens ne sont plus rattachés à leur congé. Le bloc p1_b13 commence au milieu d'une phrase (M1 l'a coupée entre p1_b12 et p1_b13) : défaut de M1 qui gêne M2.
+- Le générateur passe parfois de « le salarié » à « vous » : accepté par le juge, à décider (le lecteur n'est pas toujours le salarié).
+Un seul document, relu par moi : pas de conclusion chiffrée.
