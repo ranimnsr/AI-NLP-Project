@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An Accessible Assistant for French Administrative Documents — Project Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 18mm 15mm 18mm;
+    @bottom-center { content: counter(page); font-family: "Cambria", "Times New Roman", serif; font-size: 9.5pt; color: #444; }
+  }
+  @page :first { @bottom-center { content: none; } }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Cambria", "Times New Roman", serif; font-size: 10pt; line-height: 1.32; color: #111; margin: 0; text-align: justify; hyphens: auto; }
+  p { margin: 0 0 5pt 0; orphans: 3; widows: 3; }
+  h2 { font-size: 13pt; margin: 11pt 0 4pt 0; color: #1d3557; break-after: avoid; border-bottom: 0.6pt solid #9aa9bd; padding-bottom: 2pt; }
+  h3 { font-size: 10.8pt; margin: 7pt 0 2pt 0; color: #1d3557; break-after: avoid; }
+  ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  em.q { font-style: italic; }
+  .small { font-size: 9pt; }
+  .note { font-size: 9pt; color: #333; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; break-after: page; }
+  .cover .kind { font-size: 13pt; letter-spacing: 3pt; text-transform: uppercase; color: #1d3557; margin-top: 18mm; }
+  .cover .rule { width: 60%; margin: 6mm auto; border-top: 1.2pt solid #1d3557; }
+  .cover .title { font-size: 25pt; font-weight: 700; color: #1d3557; line-height: 1.2; margin: 6mm 0 4mm 0; }
+  .cover .scope { font-size: 11.5pt; color: #333; font-style: italic; }
+  .cover .people { display: flex; justify-content: space-around; text-align: center; font-size: 11.5pt; margin-bottom: 4mm; }
+  .cover .people h4 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.5pt; color: #1d3557; margin: 0 0 3mm 0; }
+  .cover .date { font-size: 11.5pt; margin-bottom: 14mm; }
+
+  /* abstract + toc */
+  .abstract { border-left: 2.5pt solid #1d3557; padding: 2pt 0 2pt 9pt; margin: 4pt 0 8pt 0; }
+  .kw { font-size: 9.5pt; margin-top: 4pt; }
+  .toc { margin-top: 4pt; }
+  .toc div { display: flex; align-items: baseline; margin: 2.5pt 0; }
+  .toc div.l2 { padding-left: 16pt; font-size: 10pt; }
+  .toc span.t { white-space: nowrap; }
+  .toc span.dots { flex: 1; border-bottom: 1pt dotted #888; margin: 0 4pt; transform: translateY(-3pt); }
+  .toc span.pg { min-width: 12pt; text-align: right; }
+  .pagebreak { break-after: page; }
+
+  /* tables and figures */
+  table { border-collapse: collapse; width: 100%; font-size: 8.7pt; line-height: 1.25; margin: 4pt 0 3pt 0; text-align: left; break-inside: avoid; }
+  thead th { border-top: 1.1pt solid #111; border-bottom: 0.7pt solid #111; padding: 3pt 4pt; font-weight: 700; background: #eef2f7; }
+  tbody td { padding: 2.4pt 4pt; border-bottom: 0.3pt solid #c8c8c8; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 1.1pt solid #111; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.best td { font-weight: 700; }
+  .caption { font-size: 8.8pt; text-align: center; margin: 2pt 0 7pt 0; color: #222; }
+  .caption b { color: #1d3557; }
+  figure { margin: 6pt 0 4pt 0; text-align: center; break-inside: avoid; }
+  figure img { width: 90%; }
+  .keep { break-inside: avoid; }
+
+  a { color: inherit; text-decoration: none; }
+  .refs p { font-size: 9pt; text-align: left; margin: 0 0 2.5pt 0; padding-left: 18pt; text-indent: -18pt; line-height: 1.28; }
+</style>
+</head>
+<body>
+
+<!-- =============================== COVER =============================== -->
+<section class="cover">
+  <div>
+    <div class="kind">Project Report</div>
+    <div class="rule"></div>
+    <div class="title">An Accessible Assistant for<br>French Administrative Documents</div>
+    <div class="scope">Document understanding · Controlled simplification · Accessible retrieval and assistance</div>
+    <div class="rule"></div>
+  </div>
+  <div>
+    <div class="people">
+      <div><h4>Presented by</h4>Boudour Mdallel<br>Maram Boughammoura<br>Ranim Nasr</div>
+      <div><h4>Supervised by</h4>Mme. Nessrine Trabelsi</div>
+    </div>
+  </div>
+  <div class="date">Date: 11/12/2026</div>
+</section>
+
+<!-- =========================== ABSTRACT + TOC =========================== -->
+<section class="pagebreak">
+  <h2 style="margin-top:0">Abstract</h2>
+  <div class="abstract">
+    <p>French administrative documents are mostly distributed as PDF files whose layout, vocabulary and form structure create barriers for screen-reader users, people with dyslexia and readers with limited literacy. This report presents a three-module assistant that (i) converts native or scanned PDFs and images into a structured and validated representation called <em>DocJSON</em> (M1), (ii) rewrites paragraphs and list items into plain French under deterministic and LLM-based verification (M2), and (iii) offers an interface in which the user can read the whole document, in its original or simplified form, listen to it, and ask questions that are answered with verified citations (M3). Every generated text is checked before it is shown, and the original document remains the reference.</p>
+    <p>On development data, the full extraction configuration reaches a page character error rate of 0.002 on a native synthetic document and 0.120 on two simulated scans; the M2 verifier flags 19 of 19 erroneous simplifications without any false alert on 16 faithful ones; and hybrid retrieval reaches Recall@1 = 72% and MRR = 0.78 on 25 questions. These sets are small and were written by the authors, so the results are preliminary; the 30-document test set is frozen and has not been used yet.</p>
+  </div>
+  <p class="kw"><b>Keywords:</b> document understanding; OCR; text simplification; retrieval-augmented generation; LLM-as-a-judge; digital accessibility.</p>
+
+  <h2>Table of Contents</h2>
+  <div class="toc">
+    <div><span class="t">1. Introduction</span><span class="dots"></span><span class="pg" data-h="s1"></span></div>
+    <div><span class="t">2. Objectives and Scope</span><span class="dots"></span><span class="pg" data-h="s2"></span></div>
+    <div><span class="t">3. Problem Statement</span><span class="dots"></span><span class="pg" data-h="s3"></span></div>
+    <div><span class="t">4. System Architecture</span><span class="dots"></span><span class="pg" data-h="s4"></span></div>
+    <div><span class="t">5. Technology Choices</span><span class="dots"></span><span class="pg" data-h="s5"></span></div>
+    <div class="l2"><span class="t">5.1 Module 1 — Document Understanding</span><span class="dots"></span><span class="pg" data-h="s51"></span></div>
+    <div class="l2"><span class="t">5.2 Module 2 — Controlled Simplification</span><span class="dots"></span><span class="pg" data-h="s52"></span></div>
+    <div class="l2"><span class="t">5.3 Module 3 — Accessible RAG Assistant</span><span class="dots"></span><span class="pg" data-h="s53"></span></div>
+    <div><span class="t">6. Data and Evaluation Protocol</span><span class="dots"></span><span class="pg" data-h="s6"></span></div>
+    <div><span class="t">7. Results</span><span class="dots"></span><span class="pg" data-h="s7"></span></div>
+    <div class="l2"><span class="t">7.1 Module 1 — Extraction</span><span class="dots"></span><span class="pg" data-h="s71"></span></div>
+    <div class="l2"><span class="t">7.2 Module 2 — Verification and Simplification</span><span class="dots"></span><span class="pg" data-h="s72"></span></div>
+    <div class="l2"><span class="t">7.3 Module 3 — Retrieval and Answers</span><span class="dots"></span><span class="pg" data-h="s73"></span></div>
+    <div><span class="t">8. Discussion</span><span class="dots"></span><span class="pg" data-h="s8"></span></div>
+    <div><span class="t">9. Conclusion and Future Work</span><span class="dots"></span><span class="pg" data-h="s9"></span></div>
+    <div><span class="t">References</span><span class="dots"></span><span class="pg" data-h="sr"></span></div>
+  </div>
+</section>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="s1">1. Introduction</h2>
+<p>Administrative documents (Cerfa forms, information sheets, official texts) are commonly published as PDF files containing paragraphs, lists, tables, form fields and specialised terminology. For many readers, the file format is the first barrier. A scanned PDF has no text layer, so a screen reader announces nothing; a multi-column layout is often read in the wrong order; tables are read cell by cell without their headers; and images are announced only as “image”. Even when the text is technically accessible, administrative language, with long sentences, nested conditions and legal references, remains difficult for people with dyslexia or limited literacy, who benefit from plain-language versions <a href="#r9">[9]</a>.</p>
+<p>This project develops an assistant that uses Natural Language Processing (NLP) and Generative Artificial Intelligence (GenAI) to make French administrative documents easier to access and understand. It consists of three modules connected by a shared data contract: <b>Document Understanding</b> (M1) extracts the content of a document into an ordered and typed structure called DocJSON; <b>Controlled Simplification</b> (M2) rewrites selected text into plain French while preserving its meaning; and the <b>Accessible RAG Assistant</b> (M3) lets users read the document, listen to it and ask questions answered from the document with source references.</p>
+<p>The main contributions are: (1) a deterministic extraction pipeline that estimates the reliability of each block; (2) a generate-and-verify simplification loop in which fact rules and a second language model acting as judge must both accept a rewrite; (3) an assistant whose answers must cite the document sentence by sentence and are verified before display, with a whole-document reader and speech output; and (4) an evaluation protocol with a frozen test split, where design choices were made by measurement.</p>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="s2">2. Objectives and Scope</h2>
+<p>The general objective is to build an assistant that makes French administrative documents easier to access and understand, without ever replacing the original document. The specific objectives are:</p>
+<ul>
+  <li><b>Document processing:</b> accept native and scanned PDF documents as well as JPG, PNG and TIFF images.</li>
+  <li><b>Information extraction:</b> recover the content with its structure, reading order, tables and critical values (numbers, dates).</li>
+  <li><b>Controlled simplification:</b> rewrite paragraphs and list items in simpler French without losing any fact, condition, exception or obligation.</li>
+  <li><b>Question answering:</b> answer user questions only from the document, with a reference to the supporting passage.</li>
+  <li><b>Accessibility:</b> provide an alternative reading interface with validated simplified content, speech output and spoken questions.</li>
+  <li><b>Evaluation:</b> measure extraction quality, verification reliability and retrieval performance, and report limits honestly.</li>
+</ul>
+<p><b>Scope.</b> The system handles French documents only and targets administrative documents: blank Cerfa forms, Service-Public information sheets and official texts. No model is trained; the system relies on pre-trained models and configuration. The simplified text is an aid to understanding: the interface states that only the original document is authoritative.</p>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="s3">3. Problem Statement</h2>
+<p>Making an administrative document accessible raises three technical challenges, one per module.</p>
+<p><b>Faithful extraction.</b> PDF processing and OCR can introduce character errors, break the reading order, mislabel blocks or lose information, particularly in scanned documents. Because every later step depends on the extracted text, extraction errors must be measured and the uncertain blocks identified.</p>
+<p><b>Meaning-preserving simplification.</b> Plain language shortens and reorganises sentences, but a single changed number, a removed negation or a condition rewritten as an obligation can change a person’s rights or duties. Text similarity is not enough to detect this: “vous devez” and “vous ne devez pas” are very close in embedding space.</p>
+<p><b>Grounded question answering.</b> A language model may produce information that is not in the document, add its own deductions or apply the wrong case, for instance the rule for another age group. Answers must therefore be traceable to the document and checked before they reach the user. In addition, since text and voice may be sent to an external API, the data sent must be kept to the minimum.</p>
+<p>The research question is therefore: <em>how can French administrative documents be made accessible and understandable while preserving their structure, guaranteeing that simplified text keeps every critical fact, and answering questions only with information traceable to the document?</em></p>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="s4">4. System Architecture</h2>
+<p>The system is a pipeline of three modules that communicate only through files (Figure 1). M1 writes one DocJSON file per document; M2 reads it and writes its results to a <em>separate</em> file; M3 reads both. No module modifies the output of another, so every simplified sentence and every answer can be traced back to a block of the original document through its <code>block_id</code>.</p>
+<figure>
+  <img src="architecture.svg" alt="Architecture diagram. Input documents (native PDF, scanned PDF, JPG, PNG, TIFF) enter M1, a local deterministic pipeline: page routing with PyMuPDF, Docling for native pages or deskewing plus Docling and RapidOCR for scans, a second OCR reading that gives a confidence score, post-processing rules R1 to R7, then number and date extraction and schema validation. M1 produces DocJSON, the reference text, which is never modified. M2 selects paragraphs and list items, extracts critical facts, generates a simplification with gpt-oss-120b, verifies it with rules and a qwen3.8-27b judge, retries up to three times with feedback, and writes a separate file with a status per block_id. M3, a local Gradio interface, receives all DocJSON blocks and only the VALIDATED simplified text. It performs hybrid retrieval, generates a cited answer, checks it with rules and a judge with one retry, and returns the answer with its sources or a cautious message. It also offers a voice question with Whisper, a document reader with original or simplified view, and reading aloud with the browser speech synthesis. M2 and M3 call the Groq API for generation, judging and speech-to-text.">
+</figure>
+<p class="caption"><b>Figure 1.</b> System architecture. Solid arrows: local data flow; dashed arrows: calls to the Groq API. Module 1 and all deterministic checks run locally on a CPU.</p>
+<p><b>DocJSON contract.</b> A DocJSON file contains the document metadata and an ordered list of blocks. Each block has a type (title, section header, paragraph, list item, table, figure, form field, header or footer), a page number, a bounding box, a confidence value, the numbers and dates it contains and, for tables, an HTML version. The contract is a JSON Schema (draft 2020-12) checked at the end of M1, and any change to it must be agreed by the three modules.</p>
+<p><b>Design principles.</b> (P1) <em>The original is the reference</em>: generated text is stored next to it, never in its place. (P2) <em>Verify before display</em>: each module has its own validation step (schema and OCR agreement in M1, fact rules and a judge in M2, citation, value checks and a judge in M3). (P3) <em>Deterministic first</em>: rules handle everything that can be checked exactly (numbers, dates, links, negations), and language models are used only for generation and for judging meaning. (P4) <em>Data minimisation</em>: only the text needed for a request leaves the machine; the API key is read from an environment variable and Zero Data Retention is recommended in the Groq console.</p>
+<p><b>Why both M2 and M3?</b> A RAG assistant only simplifies the passages a question retrieves, and the user must know what to ask. M2 instead produces an accessible version of the <em>whole</em> document, verified offline and paragraph by paragraph, which the reader can browse or listen to from beginning to end. M3 uses the original text for retrieval and citations, so that answers always quote the authoritative wording. The document is thus both <em>readable</em> and <em>queryable</em>.</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="s5">5. Technology Choices</h2>
+<p>Versions and licences were checked in the installed package metadata or the official model cards.</p>
+
+<h3 id="s51">5.1 Module 1 — Document Understanding (PDF/Image to DocJSON)</h3>
+<p>M1 is a deterministic Python pipeline. PyMuPDF classifies each page as native, scanned (no usable text layer) or already-OCRed scan (text layer under a full-page image, which is re-processed); the document follows the scan route when scanned pages are at least as numerous as native ones. Native documents are processed by Docling <a href="#r1">[1]</a>, which provides layout analysis, reading order and table structure. Scans are rendered at 300 dpi and deskewed, then processed by Docling with RapidOCR. A second OCR reading of the page is compared with the first: the block confidence is the page score multiplied by the agreement between the two readings, and numbers that are not confirmed are flagged as low-confidence. Post-processing rules R1–R7 clean glyphs, normalise checkboxes, and fix list items, form fields and headers/footers.</p>
+<div class="keep"><table class="keep">
+  <thead><tr><th style="width:30%">Component</th><th>Role in the pipeline</th><th style="width:18%">Licence</th></tr></thead>
+  <tbody>
+    <tr><td>PyMuPDF 2.2</td><td>Page routing (text layer, image coverage) and baseline extraction</td><td>AGPL-3.0</td></tr>
+    <tr><td>Docling 2.154</td><td>Layout, reading order, text and table extraction</td><td>MIT</td></tr>
+    <tr><td>RapidOCR 3.10 (PP-OCRv6 models, ONNX)</td><td>Text recognition in scanned documents; second reading</td><td>Apache-2.0</td></tr>
+    <tr><td>Pillow and image processing</td><td>Page rendering at 300 dpi and deskewing</td><td>—</td></tr>
+    <tr><td>Regular expressions and dateparser</td><td>Extraction of numbers with units and of dates</td><td>dateparser: BSD-3</td></tr>
+    <tr><td>jsonschema</td><td>Validation of the DocJSON structure</td><td>MIT</td></tr>
+    <tr><td>RapidFuzz</td><td>Agreement between OCR readings; error rates in evaluation</td><td>MIT</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 1.</b> Main components of M1. PyMuPDF’s AGPL licence must be taken into account before any redistribution.</p></div>
+
+<h3 id="s52">5.2 Module 2 — Controlled Simplification</h3>
+<p>M2 is the agentic part of the system. It processes only paragraphs and list items; titles, tables, figures, form fields, headers and footers are copied unchanged. Blocks of fewer than 15 words are marked UNCHANGED, and scanned blocks with a confidence below 0.8 are sent directly to human review. For each remaining block, a deterministic component first lists the critical facts (numbers, dates, URLs, acronyms, references) and the logical role of each one (condition, negation, obligation, exception). The generator, <code>openai/gpt-oss-120b</code> (Apache-2.0) called through the Groq API with Python’s standard <code>urllib</code> library, then rewrites the block following explicit rules: short sentences, facts copied exactly, every condition and list item kept, nothing added. Its reasoning effort is set to <em>low</em>, because in a first run a medium effort consumed the whole token budget and returned empty answers.</p>
+<p>Each candidate is verified twice. Deterministic rules check that every fact is still present, that no new value appears, and that a fact has not changed role (for example a condition becoming an affirmation). An LLM judge, <code>qwen/qwen3.8-27b</code> (Apache-2.0), then checks for omissions, additions and changes of meaning that have no explicit marker. The judge is a different model from the generator, to limit the bias of a model evaluating its own output <a href="#r10">[10]</a>. Any problem is sent back to the generator as feedback, for at most three attempts. A rule error leads to <b>REJECTED</b> (the original is kept); a rule alert or a judge objection leads to <b>NEEDS_REVIEW</b> (the judge alone never rejects); a nearly identical output leads to <b>UNCHANGED</b>; otherwise the block is <b>VALIDATED</b>. Results are stored in a separate file linked by <code>block_id</code>.</p>
+<p>The judge was selected by comparing four meaning checks on the 37 verifier cases described in Section 6 (Table 2). Natural Language Inference (NLI), which is widely used for factual-consistency checking <a href="#r11">[11]</a>, caught the four errors that the rules miss, but produced many false alerts on correct simplifications and was slow on a CPU. The <code>gpt-oss-120b</code> judge was over-strict. The <code>qwen3.8-27b</code> judge raised no false alert. Since Groq lists it as a <em>preview</em> model, it can be replaced through an environment variable.</p>
+<div class="keep"><table class="keep">
+  <thead><tr><th>Meaning check (in addition to the rules)</th><th class="n">4 errors missed by rules</th><th class="n">False alerts (faithful + copies)</th><th class="n">Cost</th></tr></thead>
+  <tbody>
+    <tr><td>NLI, mDeBERTa-v3-base-xnli (MIT), whole text as premise</td><td class="n">4/4</td><td class="n">8/18</td><td class="n">≈ 9.8 s/case, CPU</td></tr>
+    <tr><td>NLI, 1–2-sentence premises, threshold 0.5</td><td class="n">4/4</td><td class="n">6/18</td><td class="n">≈ 35 s/case, CPU</td></tr>
+    <tr><td>LLM judge <span class="mono">openai/gpt-oss-120b</span></td><td class="n">not recorded</td><td class="n">4/18 + 1 API error</td><td class="n">API</td></tr>
+    <tr class="best"><td>LLM judge <span class="mono">qwen/qwen3.8-27b</span> (retained)</td><td class="n">4/4</td><td class="n">0/18</td><td class="n">≈ 13 s for 37 cases</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 2.</b> Comparison of meaning checks on the 37 verifier cases (7 December 2026). The thresholds were chosen on these same cases, so the figures are optimistic.</p></div>
+
+<h3 id="s53">5.3 Module 3 — Accessible RAG Assistant</h3>
+<p>M3 follows the retrieval-augmented generation pattern <a href="#r6">[6]</a>. Paragraphs, list items and tables are indexed together with their section heading and, for list items, the sentence that introduces the list, so that an extract keeps its context. Retrieval combines BM25 <a href="#r2">[2]</a>, which finds exact terms such as form numbers or durations, with multilingual sentence embeddings <a href="#r4">[4,5]</a>, which match paraphrases such as “patron” and “employeur”. The two rankings are merged with Reciprocal Rank Fusion <a href="#r3">[3]</a> (k = 60). A document contains only a few hundred passages, so no vector database is needed.</p>
+<div class="keep"><table class="keep">
+  <thead><tr><th style="width:42%">Component</th><th>Role</th><th style="width:14%">Licence</th></tr></thead>
+  <tbody>
+    <tr><td>BM25 implemented in Python</td><td>Keyword retrieval, no dependency</td><td>—</td></tr>
+    <tr><td><span class="mono">paraphrase-multilingual-MiniLM-L12-v2</span></td><td>Semantic embeddings (384 dimensions, 128 tokens per passage)</td><td>Apache-2.0</td></tr>
+    <tr><td>Reciprocal Rank Fusion (k = 60)</td><td>Combines the keyword and semantic rankings</td><td>—</td></tr>
+    <tr><td><span class="mono">openai/gpt-oss-120b</span> via Groq</td><td>Generates the cited answer from five extracts</td><td>Apache-2.0</td></tr>
+    <tr><td><span class="mono">qwen/qwen3.8-27b</span> via Groq</td><td>Judges whether the answer is supported and applies the right case</td><td>Apache-2.0</td></tr>
+    <tr><td><span class="mono">whisper-large-v3-turbo</span> via Groq</td><td>Transcribes spoken French questions <a href="#r7">[7]</a></td><td>—</td></tr>
+    <tr><td>Browser <span class="mono">speechSynthesis</span></td><td>Reads the document or the answer aloud; no installation</td><td>—</td></tr>
+    <tr><td>Gradio 6.33.0 <a href="#r12">[12]</a></td><td>Web interface, served locally with usage statistics disabled</td><td>Apache-2.0</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 3.</b> Main components of M3.</p></div>
+<p>The generator receives the five best extracts with their section titles and must put a citation <code>[n]</code> after each sentence, apply only the case that matches the user’s situation, avoid deductions, and answer “not in the document” when the information is missing. A short follow-up question (fewer than eight words) is combined with the previous question before retrieval. Deterministic checks then require a citation in every sentence and verify that each number, date and link appears in the cited extracts, their section titles or the question. Finally the judge checks that the answer is supported. One new attempt is allowed; if it still fails, the user receives “I could not verify the answer” together with the relevant extracts. The reader tab rebuilds the whole document in reading order and replaces only VALIDATED blocks by their simplified version; it reads a section or the whole document aloud, with pause, resume, stop and speed controls. Browser speech synthesis needs no installation, whereas Piper’s code is now GPL-3.0 and Groq offers no French voice.</p>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="s6">6. Data and Evaluation Protocol</h2>
+<p><b>Corpus.</b> The corpus contains 40 public documents (Table 4), split once into 10 development and 30 test documents. Only blank forms are used, so no personal data is involved. The PDF files are not redistributed: the inventory stores each source URL, retrieval date and SHA-256 hash. The test split is frozen and has not been opened during development: <b>all results in this report come from development or synthetic data</b>. In addition, a fictitious document with ground-truth annotations was generated in three versions (native, easy scan, degraded scan) to measure M1.</p>
+<div class="keep"><table class="keep">
+  <thead><tr><th>Source</th><th class="n">Dev</th><th class="n">Test</th><th>Licence</th></tr></thead>
+  <tbody>
+    <tr><td>Blank Cerfa forms (formulaires.service-public.gouv.fr)</td><td class="n">3</td><td class="n">11</td><td>to be verified</td></tr>
+    <tr><td>Service-Public information sheets (DILA)</td><td class="n">3</td><td class="n">9</td><td>Licence Ouverte 2.0</td></tr>
+    <tr><td>Official texts (Légifrance, JORF)</td><td class="n">2</td><td class="n">6</td><td>to be verified</td></tr>
+    <tr><td>Simulated scans derived from the above</td><td class="n">2</td><td class="n">4</td><td>derived</td></tr>
+    <tr><td><b>Total</b></td><td class="n"><b>10</b></td><td class="n"><b>30</b></td><td></td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 4.</b> Corpus composition.</p></div>
+<p><b>M1 metrics.</b> On the synthetic document: page character error rate (CER), rate of wrongly typed blocks, reading-order distance, TEDS for tables <a href="#r8">[8]</a>, recall of numbers and dates, and processing time per page.</p>
+<p><b>M2 metrics.</b> A verifier test set of 37 cases: 16 faithful simplifications (7 real model outputs, 9 written by hand), 2 near-copies produced by a model, and 19 erroneous simplifications (3 real model errors and 16 injected errors such as a changed number, a removed negation, a condition turned into an obligation, a deleted list item or added advice). We count the faithful cases accepted and the errors caught (REJECTED or NEEDS_REVIEW). We also ran a robustness test (each dev paragraph compared with itself) and end-to-end runs reviewed by hand.</p>
+<p><b>M3 metrics.</b> 25 questions on the three Service-Public development sheets, phrased in everyday vocabulary (“patron”, “payé”, “carte grise”), each annotated with its relevant blocks. Each question is searched in its own document. We report Recall@k (at least one relevant block among the first k, k = 1, 3, 5) and the Mean Reciprocal Rank (MRR). Answers were evaluated by manual tests only.</p>
+<p><b>Software tests.</b> 156 automated tests (pytest) cover the three modules. The M2 and M3 tests use no network and no model. On 8 December 2026, all 156 passed: 153 fast tests in about 19 s and 3 slow Docling tests in about 82 s.</p>
+<p><b>Known bias.</b> The verifier cases and retrieval questions were written by the code authors after reading the documents, so the scores are optimistic development measures, not a final evaluation.</p>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="s7">7. Results</h2>
+<h3 id="s71">7.1 Module 1 — Extraction</h3>
+<p>Table 5 compares three configurations on the synthetic document (CPU, 3 December 2026): PyMuPDF alone, Docling alone, and the full pipeline. There is one document per condition, and the rules were written with knowledge of this document.</p>
+<div class="keep"><table class="keep">
+  <thead><tr><th>Configuration / route</th><th class="n">Page CER</th><th class="n">Mistyped blocks</th><th class="n">TEDS</th><th class="n">Number recall</th><th class="n">Date recall</th><th class="n">s / page</th></tr></thead>
+  <tbody>
+    <tr><td>PyMuPDF / native</td><td class="n">0.037</td><td class="n">38.9%</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">0.24</td></tr>
+    <tr><td>Docling / native</td><td class="n">0.002</td><td class="n">5.3%</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.76</td></tr>
+    <tr class="best"><td>Full / native</td><td class="n">0.002</td><td class="n">0%</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.00</td><td class="n">1.64</td></tr>
+    <tr><td>PyMuPDF / scan (×2)</td><td class="n">1.00 (no OCR)</td><td class="n">—</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Docling / scan (×2)</td><td class="n">0.135</td><td class="n">0%</td><td class="n">0.82</td><td class="n">0.85</td><td class="n">0.67</td><td class="n">4.38</td></tr>
+    <tr class="best"><td>Full / scan (×2)</td><td class="n">0.120</td><td class="n">0%</td><td class="n">0.86</td><td class="n">0.85</td><td class="n">0.67</td><td class="n">11.41</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 5.</b> M1 results on the synthetic document (native version and two simulated scans). Times exclude model loading.</p></div>
+<p>On the native document, the full configuration removes all block-type errors while keeping a CER of 0.002. On the scans, it improves CER and TEDS over Docling alone, at the cost of a second OCR pass (11.4 s instead of 4.4 s per page). Preprocessing choices were also made by measurement on the degraded scan: 300 dpi rather than 200 dpi (CER 0.24 vs 0.32), deskewing (block recall 0.42 → 0.84) and no contrast enhancement (TEDS 0.90 vs 0.41). On the 31 matched text blocks of the two scans, block confidence and block CER have a Spearman correlation of −0.90; the 5 blocks below 0.8 have a mean CER of 0.23, against 0.019 for the other 26, which supports the 0.8 threshold used by M2. However, no wrong number remained in these scans, so the ability of the second reading to catch a real numerical error has not yet been demonstrated.</p>
+
+<h3 id="s72">7.2 Module 2 — Verification and Simplification</h3>
+<div class="keep"><table class="keep">
+  <thead><tr><th>Verifier (37 cases)</th><th class="n">Rules only</th><th class="n">Rules + judge (qwen3.8-27b)</th></tr></thead>
+  <tbody>
+    <tr><td>Faithful simplifications accepted</td><td class="n">16/16</td><td class="n">16/16</td></tr>
+    <tr><td>Errors caught (REJECTED or NEEDS_REVIEW)</td><td class="n">15/19 (12 + 3)</td><td class="n"><b>19/19</b> (12 + 7)</td></tr>
+    <tr><td>Near-copies recognised as UNCHANGED</td><td class="n">1/2</td><td class="n">1/2</td></tr>
+    <tr><td>Time for the 37 cases</td><td class="n">&lt; 1 s</td><td class="n">≈ 13 s (judge called on 22 cases)</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 6.</b> M2 verifier results (7 December 2026).</p></div>
+<p>The rules and the judge are complementary (Table 6). The four errors missed by the rules have no explicit marker: a negation removed while others remain, “vous devez” turned into “vous pouvez” while another obligation remains, a deleted list item, and added advice. The judge catches all four. Conversely, the judge alone misses five errors that the rules catch. In a robustness test, the 654 paragraphs and list items of seven development documents, each compared with itself, all received UNCHANGED with no alert (≈ 1.6 ms per paragraph).</p>
+<p>In a first end-to-end run on the information sheet <code>fr_sp_001</code>, M2 processed the first ten blocks in 27 s. Two blocks had fewer than 15 words and were left unchanged; of the eight sent to the generator, five were VALIDATED (two after a second attempt) and three were judged unchanged. The loop was useful: in one block, the judge rejected a first version that attached a link to the wrong type of leave. Manual review nevertheless found two undetected defects in validated blocks: a grammatical agreement error (“quel que soit son ancienneté”) and two links that were no longer associated with the right item; the latter block had been split mid-sentence by M1. On the Cerfa form <code>fr_cerfa_001</code>, 60 of 65 blocks were short form labels left unchanged, and the 5 others were VALIDATED. Forms therefore benefit less from simplification than from the reader and the question-answering features of M3.</p>
+
+<h3 id="s73">7.3 Module 3 — Retrieval and Answers</h3>
+<div class="keep"><table class="keep">
+  <thead><tr><th>Retrieval method (25 questions)</th><th class="n">Recall@1</th><th class="n">Recall@3</th><th class="n">Recall@5</th><th class="n">MRR</th></tr></thead>
+  <tbody>
+    <tr><td>BM25 (keywords)</td><td class="n">52% (13)</td><td class="n">72% (18)</td><td class="n">76% (19)</td><td class="n">0.64</td></tr>
+    <tr><td>Semantic embeddings</td><td class="n">40% (10)</td><td class="n">76% (19)</td><td class="n">88% (22)</td><td class="n">0.59</td></tr>
+    <tr class="best"><td>Hybrid BM25 + embeddings (RRF)</td><td class="n">72% (18)</td><td class="n">84% (21)</td><td class="n">84% (21)</td><td class="n">0.78</td></tr>
+  </tbody>
+</table>
+<p class="caption"><b>Table 7.</b> M3 retrieval results on the development questions (7 December 2026).</p></div>
+<p>The hybrid method gives the best first result (Recall@1 72% vs 52% and 40%) and the best MRR, because the two methods correct each other. For example, “mon fils de 2 ans” is ranked 7th by BM25 and 1st by the embeddings, while “autre établissement” is ranked 1st by BM25 and 12th by the embeddings. Embeddings alone have the best Recall@5. The two complete failures come from the gap between everyday and administrative vocabulary: “déclarer la vente” versus “déclaration de cession”, and “carte grise” versus “certificat d’immatriculation”.</p>
+<p>Answer generation was tested by hand on about ten questions over two documents, with 0.5–2 s per question once the index is loaded. These tests revealed and fixed several defects. The most instructive one: for “my son is 2 years old”, the first version gave the rule for children under one year (5 days instead of 3). The value 5 was present in the cited extract, so no numerical check could detect the error. Adding section titles to the prompt and the judge’s check on the applied case fixed it: the answer now gives 3 days and cites the section “Autre cas”. Other fixes concerned follow-up questions, unsupported deductions and list items retrieved without their introduction. A question outside the document (“montant de la prime de naissance”) is correctly answered as not found. No quantitative answer-quality score has been measured yet, and one observed answer was correct but incomplete.</p>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="s8">8. Discussion</h2>
+<p><b>Strengths.</b> Each module has its own verification layer, and keeping the original untouched while linking generated content by <code>block_id</code> makes every output traceable. The main design decisions (preprocessing settings, second OCR reader, judge instead of NLI, hybrid retrieval) were made by measurement rather than by assumption.</p>
+<p><b>Limitations of the evaluation.</b> M1 was measured on one synthetic document and two simulated scans, M2 on 37 cases and M3 on 25 questions; the frozen test set has not been used. Answer quality, speech-recognition accuracy and accessibility have not been measured quantitatively.</p>
+<p><b>Technical limitations.</b> In M1: reading-order errors across columns in Cerfa forms, some form-field labels typed as paragraphs, no alternative text for figures, and the second OCR reading not yet validated on real scanned errors. In M2: grammatical errors and lost link associations are not detected, and the judge model is a <em>preview</em> model that may be withdrawn. In M3: the vocabulary gap between users and administration, and answers that can be incomplete. The interface has not been tested with NVDA or VoiceOver, keyboard navigation and RGAA <a href="#r13">[13]</a> conformance have not been audited, and the reading voice depends on the user’s system.</p>
+<p><b>Privacy and ethics.</b> The text blocks to simplify, the questions, the retrieved extracts and the voice recordings are sent to Groq. The corpus contains no personal data, and Zero Data Retention is recommended. Users should still be told not to dictate personal information. Since a simplified text could be read as legal advice, the interface reminds users that only the original document is authoritative.</p>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="s9">9. Conclusion and Future Work</h2>
+<p>This project delivers a working assistant that makes French administrative PDFs readable, audible and queryable, with simplification under verification. The first measurements are encouraging: the full M1 pipeline removes block-type errors on the native synthetic document and improves OCR quality on scans; M2’s combination of rules and a separate judge caught all 19 erroneous simplifications without rejecting any of the 16 faithful ones; and M3’s hybrid retrieval reaches Recall@1 = 72% and MRR = 0.78. The guiding principle throughout is that the original document remains the reference and that generated content is verified before it reaches the user.</p>
+<p>These results are limited by the size and origin of the evaluation sets. The next steps are: (1) a single evaluation on the frozen test set with annotations written by someone other than the code author; (2) an M2 evaluation on about 30 real paragraphs, with human judgements of fidelity and readability and SARI <a href="#r14">[14]</a> where references exist; (3) an answer-quality evaluation on the 25 questions (correctness, citation precision, completeness); (4) a synonym lexicon validated on a second question set; and (5) alternative text for figures and an accessibility audit with assistive technologies, together with future users.</p>
+
+<!-- ============================== REFS ============================== -->
+<h2 id="sr">References</h2>
+<div class="refs">
+  <p id="r1">[1] C. Auer et al. <em>Docling Technical Report</em>. arXiv:2408.09869, 2024.</p>
+  <p id="r2">[2] S. Robertson, H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. <em>Foundations and Trends in Information Retrieval</em>, 3(4):333–389, 2009.</p>
+  <p id="r3">[3] G. V. Cormack, C. L. A. Clarke, S. Büttcher. Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. <em>SIGIR</em>, 2009.</p>
+  <p id="r4">[4] N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. <em>EMNLP-IJCNLP</em>, 2019.</p>
+  <p id="r5">[5] N. Reimers, I. Gurevych. Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation. <em>EMNLP</em>, 2020.</p>
+  <p id="r6">[6] P. Lewis et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. <em>NeurIPS</em>, 2020.</p>
+  <p id="r7">[7] A. Radford et al. Robust Speech Recognition via Large-Scale Weak Supervision. <em>ICML</em>, 2023.</p>
+  <p id="r8">[8] X. Zhong, E. ShafieiBavani, A. Jimeno Yepes. Image-Based Table Recognition: Data, Model, and Evaluation. <em>ECCV</em>, 2020.</p>
+  <p id="r9">[9] Inclusion Europe. <em>Information for All: European Standards for Making Information Easy to Read and Understand</em>. 2009.</p>
+  <p id="r10">[10] L. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. <em>NeurIPS Datasets and Benchmarks</em>, 2023.</p>
+  <p id="r11">[11] P. Laban, T. Schnabel, P. N. Bennett, M. A. Hearst. SummaC: Re-Visiting NLI-based Models for Inconsistency Detection in Summarization. <em>TACL</em>, 10:163–177, 2022.</p>
+  <p id="r12">[12] A. Abid et al. Gradio: Hassle-Free Sharing and Testing of ML Models in the Wild. arXiv:1906.02569, 2019.</p>
+  <p id="r13">[13] DINUM. <em>Référentiel général d’amélioration de l’accessibilité (RGAA) 4.1</em>. https://accessibilite.numerique.gouv.fr/</p>
+  <p id="r14">[14] W. Xu, C. Napoles, E. Pavlick, Q. Chen, C. Callison-Burch. Optimizing Statistical Machine Translation for Text Simplification. <em>TACL</em>, 4:401–415, 2016.</p>
+  <p class="note" style="padding-left:0;text-indent:0;margin-top:4pt">Model and tool pages: huggingface.co/openai/gpt-oss-120b · huggingface.co/Qwen/Qwen3.8-27B · huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 · console.groq.com/docs/models · console.groq.com/docs/speech-to-text · pypi.org/project/gradio · developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis.</p>
+</div>
+
+</body>
+</html>

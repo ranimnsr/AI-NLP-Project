@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 612" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="11.5" role="img" aria-labelledby="t d">
+  <title id="t">System architecture of the accessible assistant</title>
+  <desc id="d">Input documents go through M1, which produces a DocJSON file. M2 simplifies paragraphs and list items with a generate-and-verify loop and stores results in a separate file linked by block_id. M3 indexes the DocJSON, answers questions with citations, verifies them, and offers a document reader with speech output. M2 and M3 call the Groq API for generation, judging and speech-to-text.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#777"/>
+    </marker>
+    <style>
+      .b{font-weight:700}
+      .i{font-style:italic}
+      .s{font-size:10.5px}
+      .h{font-size:13.5px;font-weight:700}
+      .ln{stroke:#333;stroke-width:1.4;fill:none}
+      .dl{stroke:#777;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+      .m1{fill:#e8f0fb;stroke:#2b5797}
+      .m1c{fill:#ffffff;stroke:#2b5797}
+      .m2{fill:#e9f6ec;stroke:#2f7d43}
+      .m2c{fill:#ffffff;stroke:#2f7d43}
+      .m3{fill:#f1ecfa;stroke:#5b3f99}
+      .m3c{fill:#ffffff;stroke:#5b3f99}
+      text{fill:#1a1a1a}
+    </style>
+  </defs>
+
+  <!-- ===== Input ===== -->
+  <rect x="10" y="95" width="105" height="110" rx="6" fill="#ffffff" stroke="#333"/>
+  <text x="62.5" y="118" text-anchor="middle" class="b">Input</text>
+  <text x="62.5" y="140" text-anchor="middle">Native PDF</text>
+  <text x="62.5" y="158" text-anchor="middle">Scanned PDF</text>
+  <text x="62.5" y="176" text-anchor="middle">JPG · PNG · TIFF</text>
+  <line x1="115" y1="150" x2="133" y2="150" class="ln" marker-end="url(#a)"/>
+
+  <!-- ===== M1 ===== -->
+  <rect x="135" y="20" width="265" height="255" rx="8" class="m1" stroke-width="1.6"/>
+  <text x="267.5" y="40" text-anchor="middle" class="h">M1 · Document understanding</text>
+  <text x="267.5" y="55" text-anchor="middle" class="i s">deterministic pipeline, runs locally</text>
+
+  <rect x="147" y="64" width="241" height="28" rx="4" class="m1c"/>
+  <text x="267.5" y="82" text-anchor="middle">1. Page routing (PyMuPDF)</text>
+  <line x1="205" y1="92" x2="205" y2="103" class="ln" marker-end="url(#a)"/>
+  <line x1="330" y1="92" x2="330" y2="103" class="ln" marker-end="url(#a)"/>
+
+  <rect x="147" y="104" width="116" height="46" rx="4" class="m1c"/>
+  <text x="205" y="123" text-anchor="middle" class="b s">native → Docling</text>
+  <text x="205" y="139" text-anchor="middle" class="s">layout · order · tables</text>
+  <rect x="272" y="104" width="116" height="46" rx="4" class="m1c"/>
+  <text x="330" y="123" text-anchor="middle" class="b s">scan → deskew</text>
+  <text x="330" y="139" text-anchor="middle" class="s">Docling + RapidOCR</text>
+  <line x1="205" y1="150" x2="205" y2="159" class="ln" marker-end="url(#a)"/>
+  <line x1="330" y1="150" x2="330" y2="159" class="ln" marker-end="url(#a)"/>
+
+  <rect x="147" y="160" width="241" height="28" rx="4" class="m1c"/>
+  <text x="267.5" y="178" text-anchor="middle">2. Second OCR reading → confidence</text>
+  <line x1="267.5" y1="188" x2="267.5" y2="197" class="ln" marker-end="url(#a)"/>
+  <rect x="147" y="198" width="241" height="28" rx="4" class="m1c"/>
+  <text x="267.5" y="216" text-anchor="middle">3. Post-processing rules R1–R7</text>
+  <line x1="267.5" y1="226" x2="267.5" y2="235" class="ln" marker-end="url(#a)"/>
+  <rect x="147" y="236" width="241" height="28" rx="4" class="m1c"/>
+  <text x="267.5" y="254" text-anchor="middle">4. Numbers, dates · schema validation</text>
+
+  <line x1="400" y1="150" x2="413" y2="150" class="ln" marker-end="url(#a)"/>
+
+  <!-- ===== DocJSON ===== -->
+  <path d="M415,68 L491,68 L507,84 L507,232 L415,232 z" fill="#fff6e0" stroke="#b7791f" stroke-width="1.6"/>
+  <path d="M491,68 L491,84 L507,84" fill="none" stroke="#b7791f" stroke-width="1.2"/>
+  <text x="461" y="100" text-anchor="middle" class="h">DocJSON</text>
+  <text x="461" y="122" text-anchor="middle" class="s">ordered, typed</text>
+  <text x="461" y="137" text-anchor="middle" class="s">blocks · bbox</text>
+  <text x="461" y="152" text-anchor="middle" class="s">confidence</text>
+  <text x="461" y="167" text-anchor="middle" class="s">numbers · dates</text>
+  <text x="461" y="182" text-anchor="middle" class="s">table HTML</text>
+  <text x="461" y="206" text-anchor="middle" class="i s">reference text,</text>
+  <text x="461" y="220" text-anchor="middle" class="i s">never modified</text>
+  <line x1="507" y1="150" x2="523" y2="150" class="ln" marker-end="url(#a)"/>
+
+  <!-- ===== M2 ===== -->
+  <rect x="525" y="20" width="285" height="255" rx="8" class="m2" stroke-width="1.6"/>
+  <text x="667.5" y="40" text-anchor="middle" class="h">M2 · Controlled simplification</text>
+  <text x="667.5" y="55" text-anchor="middle" class="i s">agentic generate-and-verify loop</text>
+
+  <rect x="537" y="64" width="261" height="36" rx="4" class="m2c"/>
+  <text x="667.5" y="79" text-anchor="middle">Select paragraphs and list items</text>
+  <text x="667.5" y="94" text-anchor="middle" class="s">≥ 15 words; scanned block confidence ≥ 0.8</text>
+  <line x1="667.5" y1="100" x2="667.5" y2="107" class="ln" marker-end="url(#a)"/>
+  <rect x="537" y="108" width="261" height="36" rx="4" class="m2c"/>
+  <text x="667.5" y="123" text-anchor="middle">Critical facts: numbers, dates, links,</text>
+  <text x="667.5" y="138" text-anchor="middle" class="s">conditions, negations, obligations, exceptions</text>
+  <line x1="597" y1="144" x2="597" y2="151" class="ln" marker-end="url(#a)"/>
+
+  <rect x="537" y="152" width="120" height="36" rx="4" class="m2c"/>
+  <text x="597" y="167" text-anchor="middle" class="b">Generate</text>
+  <text x="597" y="182" text-anchor="middle" class="s">gpt-oss-120b</text>
+  <line x1="657" y1="170" x2="676" y2="170" class="ln" marker-end="url(#a)"/>
+  <rect x="678" y="152" width="120" height="36" rx="4" class="m2c"/>
+  <text x="738" y="167" text-anchor="middle" class="b">Verify: rules</text>
+  <text x="738" y="182" text-anchor="middle" class="s">+ judge qwen3.8-27b</text>
+  <path d="M715,188 L715,199 L597,199 L597,190" class="ln" marker-end="url(#a)"/>
+  <text x="656" y="211" text-anchor="middle" class="i s">feedback · ≤ 3 attempts</text>
+  <line x1="775" y1="188" x2="775" y2="217" class="ln" marker-end="url(#a)"/>
+
+  <rect x="537" y="218" width="261" height="48" rx="4" class="m2c"/>
+  <text x="667.5" y="233" text-anchor="middle" class="b s">Separate file, linked by block_id</text>
+  <text x="667.5" y="247" text-anchor="middle" class="s">VALIDATED · NEEDS_REVIEW</text>
+  <text x="667.5" y="260" text-anchor="middle" class="s">REJECTED · UNCHANGED</text>
+
+  <!-- ===== flows into M3 ===== -->
+  <line x1="461" y1="232" x2="461" y2="303" class="ln" marker-end="url(#a)"/>
+  <text x="467" y="293" class="i s">all blocks</text>
+  <line x1="600" y1="266" x2="600" y2="303" class="ln" marker-end="url(#a)"/>
+  <text x="606" y="293" class="i s">VALIDATED text only</text>
+
+  <!-- ===== M3 ===== -->
+  <rect x="135" y="305" width="500" height="222" rx="8" class="m3" stroke-width="1.6"/>
+  <text x="385" y="322" text-anchor="middle" class="h">M3 · Accessible RAG assistant</text>
+  <text x="385" y="336" text-anchor="middle" class="i s">Gradio web interface, served locally (127.0.0.1)</text>
+
+  <text x="147" y="358" class="b i s">Question answering</text>
+  <rect x="147" y="364" width="112" height="54" rx="4" class="m3c"/>
+  <text x="203" y="380" text-anchor="middle" class="b s">Hybrid retrieval</text>
+  <text x="203" y="395" text-anchor="middle" class="s">BM25 + MiniLM</text>
+  <text x="203" y="409" text-anchor="middle" class="s">RRF, top 5</text>
+  <line x1="259" y1="391" x2="268" y2="391" class="ln" marker-end="url(#a)"/>
+  <rect x="270" y="364" width="112" height="54" rx="4" class="m3c"/>
+  <text x="326" y="380" text-anchor="middle" class="b s">Cited answer [n]</text>
+  <text x="326" y="395" text-anchor="middle" class="s">gpt-oss-120b</text>
+  <text x="326" y="409" text-anchor="middle" class="s">or "not in document"</text>
+  <line x1="382" y1="391" x2="391" y2="391" class="ln" marker-end="url(#a)"/>
+  <rect x="393" y="364" width="112" height="54" rx="4" class="m3c"/>
+  <text x="449" y="380" text-anchor="middle" class="b s">Checks + judge</text>
+  <text x="449" y="395" text-anchor="middle" class="s">citations, numbers,</text>
+  <text x="449" y="409" text-anchor="middle" class="s">dates, links · qwen</text>
+  <path d="M449,364 L449,353 L340,353 L340,362" class="ln" marker-end="url(#a)"/>
+  <text x="455" y="357" class="i s">1 retry</text>
+  <line x1="505" y1="391" x2="514" y2="391" class="ln" marker-end="url(#a)"/>
+  <rect x="516" y="364" width="107" height="54" rx="4" class="m3c"/>
+  <text x="569.5" y="380" text-anchor="middle" class="b s">Answer + sources</text>
+  <text x="569.5" y="395" text-anchor="middle" class="s">or "could not verify"</text>
+  <text x="569.5" y="409" text-anchor="middle" class="s">+ the extracts</text>
+
+  <text x="270" y="444" class="b i s">Reading and voice</text>
+  <rect x="147" y="450" width="112" height="62" rx="4" class="m3c"/>
+  <text x="203" y="468" text-anchor="middle" class="b s">Voice question</text>
+  <text x="203" y="483" text-anchor="middle" class="s">microphone →</text>
+  <text x="203" y="498" text-anchor="middle" class="s">Whisper (Groq)</text>
+  <line x1="203" y1="450" x2="203" y2="420" class="ln" marker-end="url(#a)"/>
+  <rect x="270" y="450" width="175" height="62" rx="4" class="m3c"/>
+  <text x="357.5" y="468" text-anchor="middle" class="b s">Document reader</text>
+  <text x="357.5" y="483" text-anchor="middle" class="s">original or simplified view,</text>
+  <text x="357.5" y="498" text-anchor="middle" class="s">original reading order</text>
+  <line x1="445" y1="481" x2="454" y2="481" class="ln" marker-end="url(#a)"/>
+  <rect x="456" y="450" width="167" height="62" rx="4" class="m3c"/>
+  <text x="539.5" y="468" text-anchor="middle" class="b s">Read aloud</text>
+  <text x="539.5" y="483" text-anchor="middle" class="s">browser speechSynthesis</text>
+  <text x="539.5" y="498" text-anchor="middle" class="s">pause · resume · speed</text>
+
+  <!-- ===== User ===== -->
+  <rect x="10" y="360" width="108" height="130" rx="6" fill="#ffffff" stroke="#333"/>
+  <text x="64" y="384" text-anchor="middle" class="b">User</text>
+  <text x="64" y="406" text-anchor="middle" class="s">screen-reader user,</text>
+  <text x="64" y="421" text-anchor="middle" class="s">dyslexic or</text>
+  <text x="64" y="436" text-anchor="middle" class="s">low-literacy reader</text>
+  <text x="64" y="458" text-anchor="middle" class="s">keyboard · voice</text>
+  <line x1="118" y1="400" x2="133" y2="400" class="ln" marker-end="url(#a)"/>
+  <line x1="133" y1="470" x2="118" y2="470" class="ln" marker-end="url(#a)"/>
+
+  <!-- ===== Groq ===== -->
+  <rect x="655" y="305" width="155" height="222" rx="8" fill="#f5f5f5" stroke="#777" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="732.5" y="325" text-anchor="middle" class="h">Groq API (cloud)</text>
+  <text x="732.5" y="352" text-anchor="middle" class="b s">openai/gpt-oss-120b</text>
+  <text x="732.5" y="366" text-anchor="middle" class="s">generator (M2, M3)</text>
+  <text x="732.5" y="392" text-anchor="middle" class="b s">qwen/qwen3.8-27b</text>
+  <text x="732.5" y="406" text-anchor="middle" class="s">judge (M2, M3)</text>
+  <text x="732.5" y="432" text-anchor="middle" class="b s">whisper-large-v3-turbo</text>
+  <text x="732.5" y="446" text-anchor="middle" class="s">speech-to-text (M3)</text>
+  <text x="732.5" y="488" text-anchor="middle" class="i s">key in GROQ_API_KEY;</text>
+  <text x="732.5" y="502" text-anchor="middle" class="i s">Zero Data Retention</text>
+  <text x="732.5" y="516" text-anchor="middle" class="i s">recommended</text>
+  <line x1="740" y1="275" x2="740" y2="303" class="dl" marker-start="url(#g)" marker-end="url(#g)"/>
+  <line x1="635" y1="415" x2="653" y2="415" class="dl" marker-start="url(#g)" marker-end="url(#g)"/>
+
+  <!-- ===== Legend ===== -->
+  <line x1="140" y1="568" x2="180" y2="568" class="ln" marker-end="url(#a)"/>
+  <text x="188" y="572" class="s">data flow (local)</text>
+  <line x1="310" y1="568" x2="350" y2="568" class="dl" marker-end="url(#g)"/>
+  <text x="358" y="572" class="s">API call: text blocks, questions, extracts and voice recordings sent to Groq</text>
+  <text x="140" y="596" class="i s">Everything else (M1, retrieval index, deterministic checks, interface) runs on the local machine, CPU only.</text>
+</svg>
