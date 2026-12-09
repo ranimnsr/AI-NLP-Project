@@ -4,7 +4,7 @@
 2. Le LLM répond UNIQUEMENT avec ces extraits numérotés et cite [n] après chaque phrase,
    ou répond HORS_DOCUMENT.
 3. Vérification déterministe : une citation valide par phrase, et chaque nombre, date ou lien de la
-   réponse présent dans les extraits cités ou dans la question (m2/facts.py).
+   réponse présent dans les extraits cités ou dans la question (core/facts.py).
 4. Juge LLM (modèle différent, comme dans M2) : la réponse est-elle justifiée par les extraits cités et
    appliquée à la situation décrite dans la question ? Raison, mesurée sur fr_sp_001 : « mon fils de
    2 ans » a reçu la règle des enfants de moins d'un an (5 jours au lieu de 3) ; le nombre 5 était
@@ -18,9 +18,9 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from m2.facts import extract_facts
-from m2.judge import JUDGE_MODEL, parse
-from m2.llm import LLMError, chat
+from core.facts import extract_facts
+from core.llm import LLMError, chat
+from core.verdict import JUDGE_MODEL, parse
 from m3.index import Index
 
 MODEL = os.environ.get("M3_MODEL", "openai/gpt-oss-120b")

@@ -3,7 +3,7 @@
 Usage :
     python -m m2.simplify outputs/full/<doc_id>.json [--limit N] [--blocks p1_b06,p2_b03] [--out outputs/m2]
 
-Entrée  : DocJSON produit par M1 (validé par src/validate.py avant tout traitement ; jamais modifié).
+Entrée  : DocJSON produit par M1 (validé par core/validate.py avant tout traitement ; jamais modifié).
 Sortie  : outputs/m2/<doc_id>.json, un « item » par bloc, relié au DocJSON par block_id.
 Boucle  : 1 essai + 2 nouveaux essais au plus, avec la liste des problèmes trouvés dans le prompt.
 Statuts : VALIDATED      simplification acceptée par les règles et le juge ;
@@ -21,13 +21,12 @@ import sys
 import time
 from pathlib import Path
 
-from m2.facts import extract_facts
+from core.facts import extract_facts
 from m2.judge import judge
-from m2.llm import LLMError, chat
+from core.llm import LLMError, chat
 from m2.verify import verify
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from validate import validate_doc  # noqa: E402
+from core.validate import validate_doc
 
 GEN_MODEL = os.environ.get("M2_GEN_MODEL", "openai/gpt-oss-120b")
 SYSTEM = (Path(__file__).parent / "prompts" / "simplify_fr.txt").read_text(encoding="utf-8")

@@ -8,7 +8,7 @@ Périmètre : **français uniquement**. M3 lit le DocJSON de M1 et, s'il existe,
 L'utilisateur pose une question sur **son** document. M3 :
 1. **cherche** les blocs du DocJSON qui contiennent la réponse ;
 2. demande au LLM de répondre **uniquement avec ces blocs**, en citant chaque bloc utilisé (page + `block_id`) ;
-3. **vérifie** la réponse : chaque citation existe, chaque nombre ou date de la réponse figure dans un bloc cité (réutilise `m2/facts.py`) ; sinon nouvel essai, puis « je ne trouve pas cette information dans le document » ;
+3. **vérifie** la réponse : chaque citation existe, chaque nombre ou date de la réponse figure dans un bloc cité (réutilise `core/facts.py`) ; sinon nouvel essai, puis « je ne trouve pas cette information dans le document » ;
 4. affiche la réponse dans une **interface accessible**, avec la version simplifiée des blocs (M2), et peut la **lire à voix haute** ; la question peut être **dictée**.
 
 Pas de réponse sans citation : si la recherche ne trouve rien de pertinent, l'assistant le dit au lieu d'inventer.
@@ -38,7 +38,7 @@ Aucun entraînement : modèles préentraînés et configuration.
 | Recherche par le sens | « patron » ≈ « employeur », « payé » ≈ « rémunéré » | `intfloat/multilingual-e5-small` (MIT, à tester), `BAAI/bge-m3` (plus lourd) | **`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`** : déjà dans le cache, petit (384 dimensions), français dans sa liste de langues ; appelé avec `transformers` (déjà installé) ; limite : 128 jetons par passage | Apache-2.0 (fiche du modèle) |
 | Fusion des deux | combiner les deux classements | moyenne de scores (échelles différentes) | **Reciprocal Rank Fusion** (k = 60) : simple, sans réglage | — |
 | Base vectorielle | stocker les vecteurs | FAISS, Chroma | **aucune** : un document = quelques centaines de passages, une multiplication de matrices suffit | — |
-| LLM de réponse | rédiger la réponse citée | qwen3.8-27b | **`openai/gpt-oss-120b` via Groq**, déjà utilisé par M2 (`m2/llm.py`) | Apache 2.0 |
+| LLM de réponse | rédiger la réponse citée | qwen3.8-27b | **`openai/gpt-oss-120b` via Groq**, déjà utilisé par M2 (`core/llm.py`) | Apache 2.0 |
 | Interface | page accessible | page HTML faite main (contrôle total de l'accessibilité), Streamlit | **Gradio 6.33.0** (choix de l'utilisatrice, 2026-12-07) : rapide à écrire, micro intégré ; serveur local seulement (`share=False`), statistiques Gradio désactivées (`analytics_enabled=False`) ; accessibilité à vérifier par un audit | Apache-2.0 ([PyPI](https://pypi.org/project/gradio/)) |
 | Voix → texte | dicter la question | Whisper local (lent sur processeur) | **`whisper-large-v3-turbo` via Groq** (classé *Production*, paramètre `language="fr"`, 25 Mo max par fichier en offre gratuite) | — |
 | Texte → voix | lire la réponse | Piper (code désormais GPL-3.0, licence à vérifier voix par voix) ; Groq (pas de voix française) | **synthèse vocale du navigateur** (`speechSynthesis`, « Widely available » selon MDN) : aucune installation ; la voix dépend du système | — |
@@ -60,7 +60,7 @@ Les documents `test` restent exclus jusqu'à l'évaluation finale.
 
 ## 6. Résultats de l'étape 1 (recherche, 2026-12-07)
 
-`python eval/m3/eval_search.py --details` : 25 questions (formulées comme un usager : « patron », « payé », « carte grise »…) sur les 3 fiches Service-Public de dev ; chaque question cherche dans son document. Environ 1 min (chargement du modèle et calcul des vecteurs compris).
+`python -m eval.m3.eval_search --details` : 25 questions (formulées comme un usager : « patron », « payé », « carte grise »…) sur les 3 fiches Service-Public de dev ; chaque question cherche dans son document. Environ 1 min (chargement du modèle et calcul des vecteurs compris).
 
 | Recherche | Recall@1 | Recall@3 | Recall@5 | MRR |
 |---|---|---|---|---|

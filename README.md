@@ -1,34 +1,23 @@
-# M1 — Compréhension du document (PDF → DocJSON)
+# Assistant accessible pour les documents administratifs français
 
-Module 1 du projet GenAI & NLP. Entrée : un PDF administratif français, natif ou scanné, ou une image (JPG, PNG, TIFF) traitée comme un scan.
-Sortie : un fichier **DocJSON** validé par document, avec des blocs ordonnés, typés, localisés, et les nombres et dates extraits. Ce fichier est consommé par M2 (simplification) et M3 (recherche et export HTML accessible).
-M1 est un **pipeline déterministe**, pas un agent. La seule boucle agentique du projet est dans M2.
-
-## Architecture
-
-```
-PDF ──► 1. routage (PyMuPDF : couche texte ? images pleine page ?)        src/route.py
-           │ native                               │ scan
-           ▼                                      ▼
-        2a. Docling (mise en page,          2b. redressement (300 dpi, sans contraste)  src/preprocess.py
-            ordre, tableaux)                    Docling + OCR RapidOCR (modèles PaddleOCR PP-OCRv6)
-           │                                      │  seconde lecture OCR de la page          src/ocr_second.py
-           └──────────────┬───────────────────────┘
-                          ▼
-        3. blocs DocJSON (types, bbox origine haut-gauche, en-têtes/pieds inclus)  src/extract_docling.py
-        4. corrections R1–R7 (glyphes, listes, champs, en-têtes, titre…)           src/postprocess.py
-        5. nombres + dates (regex + dateparser) ; scan : double lecture -> low    src/numbers_dates.py
-        6. boîtes ramenées dans le repère du scan d'origine ; validation + journal src/validate.py
-                          ▼
-              outputs/<config>/<doc_id>.json            (orchestration : src/pipeline.py)
-```
+Projet GenAI & NLP en trois modules : **M1** compréhension du document (PDF → DocJSON), **M2** simplification contrôlée, **M3** assistant RAG accessible (voir `docs/CONCEPTION_M2.md` et `docs/CONCEPTION_M3.md`).
 
 ## Arborescence
 
+Chaque module est un paquet Python indépendant. Le code utilisé par au moins deux modules est dans `core/`.
+Toutes les commandes se lancent **depuis la racine du projet** avec `python -m` (aucune manipulation de `sys.path`).
+
 ```
 ├── README.md, requirements.txt, pytest.ini
-├── schema/docjson.schema.json, schema/examples/   contrat DocJSON (draft 2020-12) + 2 exemples illustratifs
-├── src/
+├── core/                    code partagé (au moins 2 modules)
+│   ├── paths.py             ROOT : racine du projet
+│   ├── llm.py               client Groq (format OpenAI, urllib) : M2, M3
+│   ├── verdict.py           modèle juge (M2_JUDGE_MODEL) + lecture de son verdict JSON : M2, M3
+│   ├── facts.py             faits critiques (nombres, dates, liens, conditions, négations…) : M2, M3
+│   ├── numbers_dates.py     nombres avec unité + dates : M1, M2
+│   ├── validate.py          schéma DocJSON + règles sémantiques -> logs/validation_errors.jsonl : M1, M2
+│   └── geometry.py          rotation des boîtes englobantes : M1, outils
+├── m1/                      Module 1 — PDF/image -> DocJSON
 │   ├── pipeline.py          orchestration ; 3 configurations : pymupdf | docling | full
 │   ├── route.py             routage natif / scan
 │   ├── extract_docling.py   Docling -> blocs DocJSON
@@ -36,23 +25,31 @@ PDF ──► 1. routage (PyMuPDF : couche texte ? images pleine page ?)        
 │   ├── preprocess.py        redressement des scans
 │   ├── ocr_second.py        seconde lecture OCR (rapidocr | rapidocr_latin | tesseract)
 │   ├── postprocess.py       corrections R1–R7 (journalisées)
-│   ├── numbers_dates.py     nombres avec unité + dates
-│   ├── validate.py          schéma + règles sémantiques -> logs/validation_errors.jsonl
+│   └── image_input.py       entrée image : JPG/PNG/TIFF -> PDF d'une page (route scan)
+├── m2/                      Module 2 — simplification contrôlée
+│   ├── simplify.py          boucle générer -> vérifier (3 essais) -> outputs/m2/<doc_id>.json
+│   ├── verify.py            contrôles déterministes + appel du juge -> statut
+│   ├── judge.py             juge LLM de fidélité
+│   └── prompts/simplify_fr.txt
+├── m3/                      Module 3 — assistant RAG accessible
+│   ├── index.py             passages, BM25, plongements, fusion RRF
+│   ├── answer.py            réponse citée + contrôles + juge
+│   ├── reader.py            document entier (original / simplifié) pour la lecture
+│   ├── voice.py             dictée (Whisper via Groq)
+│   └── app.py               interface Gradio locale
+├── tools/                   corpus et données de test (hors exécution des modules)
 │   ├── collect.py           téléchargement du corpus depuis sources.csv
-│   ├── image_input.py       entrée image : JPG/PNG/TIFF -> PDF d'une page (route scan)
+│   ├── make_scan.py         scan simulé (dégradation synthétique)
 │   ├── make_jpg.py          JPG de test à partir d'une page de PDF (propre ou « scanné »)
-│   └── make_scan.py         scan simulé (dégradation synthétique)
+│   └── make_synthetic.py    document FICTIF + vérité terrain (natif, scan facile, scan dégradé)
 ├── eval/
-│   ├── ANNOTATION.md        format et consignes d'annotation (structure + éléments critiques)
-│   ├── annotations/         structure/<doc_id>.jsonl, critical/<doc_id>.jsonl
-│   ├── make_synthetic.py    document FICTIF + vérité terrain (natif, scan facile, scan dégradé)
-│   ├── metrics.py           CER/WER, appariement IoU, types, ordre, TEDS, nombres/dates, kappa
-│   ├── run_eval.py          évalue une ou plusieurs configurations -> outputs/eval/
-│   ├── preannotate.py       DocJSON -> brouillon d'annotation à corriger
-│   ├── kappa.py             accord inter-annotateurs
-│   └── annotation_log.csv   temps d'annotation
-├── notebooks/m1_etat_semaines_1_2.ipynb   visualisation
-├── tests/                   156 tests (153 rapides, dont 36 pour M2 et 13 pour M3 sans appel réseau ni modèle, + 3 « slow » avec Docling)
+│   ├── m1/                  metrics.py, run_eval.py, preannotate.py, kappa.py, ANNOTATION.md, annotations/
+│   ├── m2/                  eval_verifier.py + cas_verificateur.jsonl (37 cas)
+│   └── m3/                  eval_search.py + questions.jsonl (25 questions)
+├── schema/                  docjson.schema.json (draft 2020-12) + 2 exemples illustratifs
+├── tests/                   core/, m1/, m2/, m3/ : 156 tests (153 rapides sans réseau ni modèle, + 3 « slow » avec Docling)
+├── notebooks/               m1_etat_semaines_1_2.ipynb (visualisation) + build_notebook.py qui le génère
+├── docs/                    CONCEPTION_M2.md, CONCEPTION_M3.md, architecture.html, report/ (rapport)
 └── data/sources.csv         inventaire des 40 documents ; data/raw, data/scans, data/synthetic non versionnés
 ```
 
@@ -62,18 +59,53 @@ PDF ──► 1. routage (PyMuPDF : couche texte ? images pleine page ?)        
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # relancer si WinError 32 (fichier verrouillé)
 $env:PYTHONUTF8 = "1"                                            # console cp1252 sinon
+$env:GROQ_API_KEY = "..."                                        # M2 et M3 seulement ; jamais dans un fichier du projet
 ```
 
 ```bash
-python src/pipeline.py data/raw/fr_cerfa_001.pdf                 # config "full" -> outputs/full/
-python src/pipeline.py data/raw/*.pdf --config docling           # ou pymupdf
-python eval/make_synthetic.py                                    # document fictif + références
-python eval/run_eval.py                                          # compare pymupdf / docling / full (dev seulement)
-python src/collect.py                                            # télécharge les Cerfa et fiches manquants
-python eval/preannotate.py outputs/full/fr_cerfa_002.json        # brouillon d'annotation
+# M1
+python -m m1.pipeline data/raw/fr_cerfa_001.pdf            # config "full" -> outputs/full/
+python -m m1.pipeline data/raw/*.pdf --config docling      # ou pymupdf
+# M2
+python -m m2.simplify outputs/full/fr_sp_001.json --limit 8   # -> outputs/m2/fr_sp_001.json
+# M3
+python -m m3.app                                           # interface sur http://127.0.0.1:7860
+# Outils et évaluation
+python -m tools.collect                                    # télécharge les Cerfa et fiches manquants
+python -m tools.make_synthetic                             # document fictif + références
+python -m eval.m1.run_eval                                 # compare pymupdf / docling / full (dev seulement)
+python -m eval.m1.preannotate outputs/full/fr_cerfa_002.json   # brouillon d'annotation
+python -m eval.m2.eval_verifier [--juge]                   # vérificateur M2 sur les 37 cas
+python -m eval.m3.eval_search                              # recherche M3 sur les 25 questions
+# Tests
 python -m pytest                 # tests rapides ;   python -m pytest -m slow   # tests Docling
 ```
 `run_eval.py` **exclut les documents `test`** de `sources.csv` (corpus figé) ; `--include-test` seulement à la fin.
+
+## M1 — Compréhension du document (PDF → DocJSON)
+
+Module 1 du projet GenAI & NLP. Entrée : un PDF administratif français, natif ou scanné, ou une image (JPG, PNG, TIFF) traitée comme un scan.
+Sortie : un fichier **DocJSON** validé par document, avec des blocs ordonnés, typés, localisés, et les nombres et dates extraits. Ce fichier est consommé par M2 (simplification) et M3 (recherche et export HTML accessible).
+M1 est un **pipeline déterministe**, pas un agent. La seule boucle agentique du projet est dans M2.
+
+### Architecture de M1
+
+```
+PDF ──► 1. routage (PyMuPDF : couche texte ? images pleine page ?)        m1/route.py
+           │ native                               │ scan
+           ▼                                      ▼
+        2a. Docling (mise en page,          2b. redressement (300 dpi, sans contraste)  m1/preprocess.py
+            ordre, tableaux)                    Docling + OCR RapidOCR (modèles PaddleOCR PP-OCRv6)
+           │                                      │  seconde lecture OCR de la page          m1/ocr_second.py
+           └──────────────┬───────────────────────┘
+                          ▼
+        3. blocs DocJSON (types, bbox origine haut-gauche, en-têtes/pieds inclus)  m1/extract_docling.py
+        4. corrections R1–R7 (glyphes, listes, champs, en-têtes, titre…)           m1/postprocess.py
+        5. nombres + dates (regex + dateparser) ; scan : double lecture -> low    core/numbers_dates.py
+        6. boîtes ramenées dans le repère du scan d'origine ; validation + journal core/validate.py
+                          ▼
+              outputs/<config>/<doc_id>.json            (orchestration : m1/pipeline.py)
+```
 
 ## Contrat DocJSON — à valider avec M2 et M3
 
@@ -94,7 +126,7 @@ Le schéma n'a pas changé depuis la v0.1. Mais **le contenu de certains champs 
 
 ## Décisions prises par la mesure
 
-Toutes ces mesures portent sur le **document fictif** (`eval/make_synthetic.py`) et ses deux scans simulés. Mes règles ont été écrites en connaissant ce document : ces chiffres sont **optimistes**, et ils servent de tests de non-régression, pas d'évaluation. Il n'y a qu'un document par condition.
+Toutes ces mesures portent sur le **document fictif** (`tools/make_synthetic.py`) et ses deux scans simulés. Mes règles ont été écrites en connaissant ce document : ces chiffres sont **optimistes**, et ils servent de tests de non-régression, pas d'évaluation. Il n'y a qu'un document par condition.
 
 | Question | Variantes mesurées | Décision |
 |---|---|---|
@@ -110,7 +142,7 @@ Limite connue : **aucun nombre faux ne subsiste sur ces scans**. Que la double l
 **`confidence` des blocs de scan** : sur les 31 blocs de texte appariés des deux scans fictifs, la corrélation de Spearman entre la confiance et le CER du bloc vaut −0,90. Les 5 blocs sous 0,8 ont un CER moyen de 0,23, contre 0,019 pour les 26 autres. Pour un tableau, le balisage markdown de Docling (`|`, `---`) est retiré avant la comparaison ; sans cela, la confiance des tableaux était toujours basse (0,42 sur le scan facile). Une confiance de 0 signifie que la seconde lecture n'a trouvé aucun texte dans le bloc.
 → Suggestion pour M2 : considérer comme incertain tout bloc de scan dont la confiance est sous 0,8.
 
-## Résultats sur le document fictif (`python eval/run_eval.py`, 2026-12-03, CPU)
+## Résultats sur le document fictif (`python -m eval.m1.run_eval`, 2026-12-03, CPU)
 
 | Config | Route | CER page | Blocs mal typés | Ordre (dist.) | TEDS | Nombres (rappel) | Dates (rappel) | s/page |
 |---|---|---|---|---|---|---|---|---|

@@ -17,17 +17,16 @@ import html
 import json
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import gradio as gr
 
-from m2.llm import LLMError
+from core.llm import LLMError
 from m3.answer import CITE_RE, answer
 from m3.index import Index
 from m3.reader import build_sections, section_markdown, section_speech
 from m3.voice import transcribe
 
-ROOT = Path(__file__).resolve().parents[1]
+from core.paths import ROOT
 FULL, M2_OUT, SOURCES = ROOT / "outputs" / "full", ROOT / "outputs" / "m2", ROOT / "data" / "sources.csv"
 
 READER_NOTE = ("La version simplifiée aide à comprendre ; **seul le document original fait foi**. Les passages "

@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from m2.llm import LLMError
+from core.llm import LLMError
 
 STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 STT_MODEL = os.environ.get("M3_STT_MODEL", "whisper-large-v3-turbo")

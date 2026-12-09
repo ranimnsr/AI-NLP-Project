@@ -14,9 +14,8 @@ import html
 import json
 import re
 from dataclasses import dataclass, field
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from core.paths import ROOT
 M2_OUT = ROOT / "outputs" / "m2"
 SKIP = ("header", "footer")
 URL_RE = re.compile(r"\s*\(?https?://[^\s)]+\)?")

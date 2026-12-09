@@ -1,5 +1,5 @@
 """Vérification déterministe d'une simplification (Module 2) : compare les faits de l'original et du
-texte simplifié (m2/facts.py) et décide d'un statut.
+texte simplifié (core/facts.py) et décide d'un statut.
 
 Gravité des écarts :
   erreur : l'information a changé -> REJECTED
@@ -29,7 +29,7 @@ from typing import Callable
 
 from rapidfuzz.distance import Levenshtein
 
-from m2.facts import Facts, extract_facts
+from core.facts import Facts, extract_facts
 
 GROUP = {"<": "max", "<=": "max", ">": "min", ">=": "min"}
 WATCHED_ROLES = ("condition", "négation", "restriction")

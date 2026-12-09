@@ -1,7 +1,7 @@
 """Mesure de la recherche de M3 (m3/index.py) sur eval/m3/questions.jsonl.
 
 Usage :
-    python eval/m3/eval_search.py [--details]
+    python -m eval.m3.eval_search [--details]
 
 Chaque question vise UN document (celui que l'utilisateur consulte) et liste les blocs qui
 contiennent la réponse (plusieurs quand la fiche répète le même texte dans plusieurs onglets).
@@ -16,11 +16,9 @@ import argparse
 import csv
 import json
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-from m3.index import Index  # noqa: E402
+from core.paths import ROOT
+from m3.index import Index
 
 QUESTIONS = ROOT / "eval" / "m3" / "questions.jsonl"
 OUT = ROOT / "outputs" / "eval" / "m3_search.csv"

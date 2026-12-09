@@ -1,6 +1,6 @@
 # Module 2 — Simplification contrôlée : conception
 
-État : conception validée le 2026-12-07. Fait : vérificateur déterministe (`m2/facts.py`, `m2/verify.py`) et contrôle du sens par un LLM juge (`m2/judge.py`, `m2/llm.py`), § 8. Premier générateur et boucle faits (`m2/simplify.py`, § 10). À faire : essai sur environ 30 paragraphes de dev avec relecture humaine.
+État : conception validée le 2026-12-07. Fait : vérificateur déterministe (`core/facts.py`, `m2/verify.py`) et contrôle du sens par un LLM juge (`m2/judge.py`, `core/llm.py`), § 8. Premier générateur et boucle faits (`m2/simplify.py`, § 10). À faire : essai sur environ 30 paragraphes de dev avec relecture humaine.
 Périmètre : **français uniquement** (décision du 2026-12-07). Le contrat DocJSON (`lang = "fr"`, `dir = "ltr"`) ne change donc pas.
 
 ## 1. Principe
@@ -12,7 +12,7 @@ C'est la seule boucle « agentique » du projet : générer → vérifier → no
 
 ## 2. Entrée, sortie
 
-- **Entrée** : `outputs/full/<doc_id>.json` (DocJSON), validé par `src/validate.py` avant tout traitement.
+- **Entrée** : `outputs/full/<doc_id>.json` (DocJSON), validé par `core/validate.py` avant tout traitement.
 - **Sortie** : `outputs/m2/<doc_id>.json`, **fichier séparé** relié au DocJSON par `block_id`. Le DocJSON n'est jamais modifié.
 
 ```json
@@ -32,7 +32,7 @@ Statuts : `VALIDATED`, `NEEDS_REVIEW`, `REJECTED` (après les nouveaux essais, o
 |---|---|---|
 | 1 | Charger | valider le DocJSON ; calculer la section de chaque bloc (dernier `section_header` ou `title` qui précède, dans l'ordre `order`) |
 | 2 | Sélectionner | à simplifier : `paragraph`, `list_item`. Copiés tels quels : `title`, `section_header`, `table`, `figure`, `form_field`, `header`, `footer`. Bloc de scan avec `confidence < 0,8` → `NEEDS_REVIEW` (« lecture OCR incertaine »), pas de simplification. Bloc déjà simple → `UNCHANGED` |
-| 3 | Faits critiques | tous les nombres (avec ou sans unité), dates (`src/numbers_dates.py`), adresses web, sigles, références (article, n° Cerfa) ; et le **rôle** de chaque fait : condition (si, en cas de, lorsque, à condition que), négation (ne… pas, aucun, sans), obligation (doit, obligatoire, impérativement), exception (sauf, ne… que, uniquement, seul) |
+| 3 | Faits critiques | tous les nombres (avec ou sans unité), dates (`core/numbers_dates.py`), adresses web, sigles, références (article, n° Cerfa) ; et le **rôle** de chaque fait : condition (si, en cas de, lorsque, à condition que), négation (ne… pas, aucun, sans), obligation (doit, obligatoire, impérativement), exception (sauf, ne… que, uniquement, seul) |
 | 4 | Générer | prompt système (règles) + liste des faits à recopier tels quels ; température basse |
 | 5 | Vérifier | voir § 5 |
 | 6 | Décider | voir § 5 ; en cas d'échec, nouvel essai avec les erreurs dans le prompt |
@@ -45,7 +45,7 @@ Aucun choix ne demande d'entraînement : modèles préentraînés et configurati
 |---|---|---|---|---|
 | LLM | reformuler | gpt-oss-20b, qwen3.8-27b (Groq) ; modèle local (Ollama, processeur seul : lent) | **`openai/gpt-oss-120b` via l'API Groq** : fidèle sur les 4 paragraphes de l'essai (§ 6). Choix définitif après le test sur environ 30 paragraphes | Apache 2.0 ([OpenAI](https://openai.com/index/introducing-gpt-oss/)) |
 | Appel de l'API | — | SDK `groq`, LangChain | **bibliothèque standard Python** (`urllib`) : l'API suit le format OpenAI ; aucune dépendance en plus. Une fonction `generate()` rend le modèle interchangeable | — |
-| Faits critiques | protéger nombres, dates, liens | spaCy (NER) | **regex + `src/numbers_dates.py`** : déjà testé, déterministe, explicable | — |
+| Faits critiques | protéger nombres, dates, liens | spaCy (NER) | **regex + `core/numbers_dates.py`** : déjà testé, déterministe, explicable | — |
 | Rôle logique des faits | voir si une condition devient une affirmation ou une obligation | — | **règles** sur la phrase qui contient le fait | — |
 | Contrôle du sens | détecter oubli, ajout, sens inversé sans chiffre | similarité Sentence-Transformers (insuffisante : « doit » et « ne doit pas » sont très proches) ; NLI local `mDeBERTa-v3-base-xnli` (essayé, § 8 : lent et 8 fausses alertes) ; juge `gpt-oss-120b` (essayé : 4 fausses alertes, 1 erreur JSON) | **LLM juge `qwen/qwen3.8-27b` via Groq**, modèle **différent** du générateur (limite le biais d'un modèle qui se juge lui-même) ; 0 fausse alerte sur les cas du § 8 ; aucun modèle à télécharger. Groq le classe *Preview* (peut être retiré) → modèle changeable par la variable `M2_JUDGE_MODEL` | Apache 2.0 (fichier [LICENSE](https://huggingface.co/Qwen/Qwen3.8-27B/blob/main/LICENSE) du dépôt officiel) |
 | Lisibilité | vérifier que c'est plus simple | formules de lisibilité françaises (Kandel-Moles) | **mesures simples** : mots par phrase, mots longs ; sans dépendance | — |
@@ -85,7 +85,7 @@ Les deux erreurs de qwen deviennent des cas de test du vérificateur.
 
 ## 8. Résultats du vérificateur (2026-12-07)
 
-`python eval/m2/eval_verifier.py --details` (règles seules, hors ligne) et `python eval/m2/eval_verifier.py --juge --details` (règles + juge, appels Groq) sur `eval/m2/cas_verificateur.jsonl` (37 cas) :
+`python -m eval.m2.eval_verifier --details` (règles seules, hors ligne) et `python -m eval.m2.eval_verifier --juge --details` (règles + juge, appels Groq) sur `eval/m2/cas_verificateur.jsonl` (37 cas) :
 - 16 cas **fidèles** : 7 vraies sorties de modèles (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b) et 9 écrits à la main ;
 - 2 **recopies** : vraies sorties de gpt-oss-20b ;
 - 19 **erreurs** : 3 vraies erreurs de modèles et 16 erreurs injectées.
@@ -104,28 +104,29 @@ Les 2 vraies erreurs de qwen sont attrapées : « condition → affirmation » e
 **Les 4 erreurs ratées sont hors de portée de ce contrôle**, comme prévu : négation supprimée dans une phrase alors que le texte garde d'autres négations (E08) ; « vous devez » devenu « vous pouvez » alors qu'un autre « doit » reste (E15) ; élément de liste supprimé (E16) ; conseil ajouté sans chiffre (E17). **Le juge LLM attrape ces 4 cas** (il explique le problème : « oubli des salariés intermittents », « conseil ajouté »…). À l'inverse, le juge seul rate 5 erreurs (E02, E03, E09, E10, E11) que les règles attrapent : les deux contrôles se complètent.
 
 Alternatives essayées pour le contrôle du sens, mêmes 37 cas :
-- **NLI local** (`MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`, MIT, environ 560 Mo, texte entier comme prémisse) : attrape E08, E15, E16, E17, mais **8 fausses alertes** (F03, F05, F06, F08, F10, F11, F13, R02) et environ 9,8 s par cas sur processeur. Version 2 (prémisses = fenêtres de 1 ou 2 phrases, mesurée le 2026-12-07) : supprime la fausse contradiction de R02 (0,98 → 0,23), mais environ 35 s par cas. Pour attraper les 4 erreurs que les règles ratent, il faut alerter sous 0,5 d'implication → **6 fausses alertes sur 18** (F03, F05, F06, F08, F10, F11) ; avec un seuil plus bas (≤ 0,2), 2 fausses alertes mais seulement E08 attrapée. Le conseil ajouté de E17 (« Pensez à garder une copie de ce code ») est même jugé impliqué par l'original (0,77). Seuils choisis sur ces mêmes 37 cas, donc encore optimistes. Abandonné.
+- **NLI local** (`MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`, MIT, environ 560 Mo, texte entier comme prémisse) : attrape E08, E15, E16, E17, mais **8 fausses alertes** (F03, F05, F06, F08, F10, F11, F13, R02) et environ 9,8 s par cas sur processeur. Version 2 (prémisses = fenêtres de 1 ou 2 phrases, mesurée le 2026-12-07) : supprime la fausse contradiction de R02 (0,98 → 0,23), mais environ 35 s par cas. Pour attraper les 4 erreurs que les règles ratent, il faut alerter sous 0,5 d'implication → **6 fausses alertes sur 18** (F03, F05, F06, F08, F10, F11) ; avec un seuil plus bas (≤ 0,2), 2 fausses alertes mais seulement E08 attrapée. Le conseil ajouté de E17 (« Pensez à garder une copie de ce code ») est même jugé impliqué par l'original (0,77). Seuils choisis sur ces mêmes 37 cas, donc encore optimistes. Abandonné ; le code (`m2/nli.py`) a été retiré le 2026-12-09 et reste dans l'historique git (commit `d6fa0b9`).
 - **Juge `openai/gpt-oss-120b`** : 4 fausses alertes par excès de zèle (F03, F05, F10, F16) et une erreur HTTP 400 « Failed to validate JSON » (E11). Gardé comme modèle de secours (`M2_JUDGE_MODEL`), pas par défaut.
 
 Contrôle de robustesse : les 654 paragraphes et éléments de liste des 7 documents de dev, comparés à eux-mêmes → 654 UNCHANGED, aucune alerte, environ 1,6 ms par paragraphe.
 
 ⚠️ Les cas ont été écrits par la personne qui a écrit les règles : ces scores sont **optimistes**. Il faudra des cas écrits par quelqu'un d'autre, et surtout les vraies sorties du générateur sur environ 30 paragraphes.
 
-## 9. Fichiers prévus
+## 9. Fichiers
 
 ```
 m2/
-├── facts.py      faits critiques + rôle logique         [fait]
-├── verify.py     règles + appel optionnel du juge       [fait]
-├── llm.py        chat() : API Groq (urllib)            [fait]
-├── judge.py      contrôle du sens par LLM juge          [fait]
-├── prompts/      simplify_fr.txt                        [fait]
-└── simplify.py   boucle générer -> vérifier -> décider  [fait]
+├── verify.py     règles + appel optionnel du juge
+├── judge.py      contrôle du sens par LLM juge
+├── prompts/      simplify_fr.txt
+└── simplify.py   boucle générer -> vérifier -> décider
                   python -m m2.simplify outputs/full/<doc_id>.json [--limit N]
-common/docjson.py charger + valider + section de chaque bloc (partagé avec M3)
-eval/m2/          erreurs injectées, paragraphes de dev, résultats
-tests/test_m2_*.py
-1
+core/             partagé avec M1 et M3
+├── facts.py      faits critiques + rôle logique
+├── llm.py        chat() : API Groq (urllib)
+├── verdict.py    modèle juge + lecture du verdict JSON
+└── validate.py   validation du DocJSON lu en entrée
+eval/m2/          eval_verifier.py + cas_verificateur.jsonl (37 cas)
+tests/m2/, tests/core/test_facts.py
 ```
 
 ## 10. Premier essai de bout en bout (2026-12-07, `fr_sp_001`, 10 premiers paragraphes)

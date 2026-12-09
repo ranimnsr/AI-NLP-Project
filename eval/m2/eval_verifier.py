@@ -1,8 +1,8 @@
 """Mesure du vérificateur déterministe de M2 (m2/verify.py) sur eval/m2/cas_verificateur.jsonl.
 
 Usage :
-    python eval/m2/eval_verifier.py [--details]          # règles seules (hors ligne, < 1 s)
-    python eval/m2/eval_verifier.py --juge [--details]   # règles + juge LLM (Groq, GROQ_API_KEY)
+    python -m eval.m2.eval_verifier [--details]          # règles seules (hors ligne, < 1 s)
+    python -m eval.m2.eval_verifier --juge [--details]   # règles + juge LLM (Groq, GROQ_API_KEY)
 
 Chaque cas = (original, simplifié, attendu) avec attendu :
   fidèle  : reformulation correcte          -> bon si VALIDATED ou UNCHANGED (sinon fausse alerte)
@@ -22,10 +22,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-from m2.verify import verify  # noqa: E402
-from m2.judge import judge as llm_judge  # noqa: E402
+from core.paths import ROOT
+from m2.verify import verify
+from m2.judge import judge as llm_judge
 
 CASES = ROOT / "eval" / "m2" / "cas_verificateur.jsonl"
 OUT = ROOT / "outputs" / "eval" / "m2_verifier{}.csv"

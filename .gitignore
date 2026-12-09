@@ -10,3 +10,7 @@ logs/
 data/extra/
 *.jpg
 *.jpeg
+# Archive locale du corpus (PDF non republiés) et fichiers d'outils
+data/*.zip
+.claude/
+docs/report/_*

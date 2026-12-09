@@ -35,7 +35,7 @@ Ce notebook montre ce que fait M1. Tous les chiffres sont **calculés dans les c
 12. Tests
 13. Ce qui reste à faire
 
-> Le corpus réel n'est pas encore annoté. Les métriques de la section 10 portent donc sur un **document fictif** que j'ai généré (`eval/make_synthetic.py`). Les règles ont été écrites en le connaissant : ces scores sont optimistes.
+> Le corpus réel n'est pas encore annoté. Les métriques de la section 10 portent donc sur un **document fictif** que j'ai généré (`tools/make_synthetic.py`). Les règles ont été écrites en le connaissant : ces scores sont optimistes.
 """)
 
 code(r"""
@@ -50,9 +50,9 @@ import matplotlib.patches as mpatches
 import pymupdf
 
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
-sys.path.insert(0, str(ROOT / "src"))
-from validate import validate_doc, validate_file
-from route import route_pdf, THRESHOLDS
+sys.path.insert(0, str(ROOT))
+from core.validate import validate_doc, validate_file
+from m1.route import route_pdf, THRESHOLDS
 
 pd.set_option("display.max_colwidth", 90)
 pd.set_option("display.max_rows", 60)
@@ -113,7 +113,7 @@ display(src.loc[src["collecte"], ["doc_id", "titre", "licence", "split", "derive
 md(r"""
 ## 2. Contrat DocJSON et validateur
 
-Le schéma est `schema/docjson.schema.json` (JSON Schema draft 2020-12). `src/validate.py` ajoute les règles qu'un schéma ne sait pas exprimer : `block_id` unique, `order` = 1..N, page cohérente, bbox ordonnée, `alt_text` nul en sortie M1.
+Le schéma est `schema/docjson.schema.json` (JSON Schema draft 2020-12). `core/validate.py` ajoute les règles qu'un schéma ne sait pas exprimer : `block_id` unique, `order` = 1..N, page cohérente, bbox ordonnée, `alt_text` nul en sortie M1.
 """)
 code(r"""
 schema = json.loads((ROOT / "schema/docjson.schema.json").read_text(encoding="utf-8"))
@@ -153,14 +153,14 @@ display(pd.DataFrame(rows))
 
 # ---------------------------------------------------------------- 3. routage
 md(r"""
-## 3. Routage natif / scan (`src/route.py`)
+## 3. Routage natif / scan (`m1/route.py`)
 
 Mesures prises sur chaque page :
 - nombre de caractères extractibles ;
 - part de caractères illisibles ;
 - part de la page couverte par des images.
 
-La règle de décision est décrite dans l'en-tête de `src/route.py`. Les seuils ne sont pas encore calibrés sur le corpus de dev.
+La règle de décision est décrite dans l'en-tête de `m1/route.py`. Les seuils ne sont pas encore calibrés sur le corpus de dev.
 """)
 code(r"""
 print("Seuils :", THRESHOLDS)
@@ -192,7 +192,7 @@ plt.tight_layout(rect=(0, 0.08, 1, 1)); plt.show()
 
 # ---------------------------------------------------------------- 4. scan simulé
 md(r"""
-## 4. Scan simulé (`src/make_scan.py`)
+## 4. Scan simulé (`tools/make_scan.py`)
 
 Page 1 du Cerfa natif à côté de son scan simulé : niveaux de gris, rotation de 1,2°, flou, bruit, compression JPEG. Le PDF scanné ne contient que des images, sans couche texte.
 """)
@@ -217,17 +217,17 @@ if {"fr_cerfa_001", "fr_scan_001"} <= PDFS.keys():
 md(r"""
 ## 5. Sorties du pipeline complet (`outputs/full/`)
 
-Ces fichiers sont produits par `python src/pipeline.py <pdf> --config full`. La cellule optionnelle ci-dessous les régénère (≈ 2 min sur CPU).
+Ces fichiers sont produits par `python -m m1.pipeline <pdf> --config full`. La cellule optionnelle ci-dessous les régénère (≈ 2 min sur CPU).
 """)
 code(r"""
 REGENERER = False  # passer à True pour relancer le pipeline
 if REGENERER:
     for config in ["pymupdf", "docling", "full"]:
-        cmd = [sys.executable, str(ROOT / "src/pipeline.py"), *map(str, PDFS.values()), "--config", config]
+        cmd = [sys.executable, "-m", "m1.pipeline", *map(str, PDFS.values()), "--config", config]
         out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                              env={**__import__("os").environ, "PYTHONUTF8": "1"})
         print(out.stdout[-1500:])
-    subprocess.run([sys.executable, str(ROOT / "eval/run_eval.py")], cwd=ROOT)
+    subprocess.run([sys.executable, "-m", "eval.m1.run_eval"], cwd=ROOT)
     DOCJSON, DOCJSON_RAW = load_outputs("full"), load_outputs("docling")
 """)
 code(r"""
@@ -416,12 +416,12 @@ display(pd.DataFrame(rows).T.reindex(columns=list(TYPE_COLORS)).fillna(0).astype
 md(r"""
 ## 10. Évaluation sur le document fictif
 
-`eval/make_synthetic.py` génère un document **fictif**, comme dans l'exemple de l'énoncé : titre, paragraphes, tableau des conditions d'attribution, date limite, schéma, liste, en-têtes et pieds de page. Il en produit trois versions : natif, scan facile et scan dégradé, avec une vérité terrain exacte. `eval/run_eval.py` compare les trois configurations :
+`tools/make_synthetic.py` génère un document **fictif**, comme dans l'exemple de l'énoncé : titre, paragraphes, tableau des conditions d'attribution, date limite, schéma, liste, en-têtes et pieds de page. Il en produit trois versions : natif, scan facile et scan dégradé, avec une vérité terrain exacte. `eval/m1/run_eval.py` compare les trois configurations :
 - `pymupdf` : PyMuPDF seul ;
 - `docling` : Docling seul ;
 - `full` : Docling + corrections.
 
-Métriques (voir `eval/metrics.py`) :
+Métriques (voir `eval/m1/metrics.py`) :
 - CER/WER sur le texte de chaque page lu dans l'ordre ;
 - blocs mal typés, parmi ceux appariés par IoU ≥ 0,5 ;
 - distance d'ordre de lecture ;
@@ -442,7 +442,7 @@ if summ.exists():
         p.plot.bar(ax=ax, color=["#1f77b4", "#d62728"], rot=0, legend=ax is axes[0]); ax.set_title(t)
     plt.tight_layout(); plt.show()
 else:
-    print("Lancer d'abord : python eval/run_eval.py")
+    print("Lancer d'abord : python -m eval.m1.run_eval")
 """)
 code(r"""
 # Détail par document (config full)
@@ -454,11 +454,10 @@ if mf.exists():
 """)
 code(r"""
 # Référence (pointillés noirs) et prédiction (couleur par type) sur le scan dégradé
-sys.path.insert(0, str(ROOT / "eval"))
-from run_eval import load_jsonl
-from metrics import LABEL_TO_TYPE
+from eval.m1.run_eval import load_jsonl
+from eval.m1.metrics import LABEL_TO_TYPE
 sid = "fr_synth_scan_002"
-refp = ROOT / f"eval/annotations/structure/{sid}.jsonl"
+refp = ROOT / f"eval/m1/annotations/structure/{sid}.jsonl"
 if sid in DOCJSON and refp.exists():
     ref = load_jsonl(refp)
     fig, axes = plt.subplots(1, 2, figsize=(14, 9))
@@ -478,9 +477,9 @@ md(r"""
 Sur un scan, chaque page est relue par un second passage OCR (RapidOCR à 300 dpi). Un nombre que la seconde lecture ne retrouve pas dans le même bloc est marqué `confidence: "low"`. Le tableau compare chaque nombre extrait à la référence.
 """)
 code(r"""
-from numbers_dates import number_key
+from core.numbers_dates import number_key
 if sid in DOCJSON:
-    crit = load_jsonl(ROOT / f"eval/annotations/critical/{sid}.jsonl")
+    crit = load_jsonl(ROOT / f"eval/m1/annotations/critical/{sid}.jsonl")
     ref_keys = Counter((round(float(c["value"]), 4), c["unit"]) for c in crit if c["kind"] == "number")
     rows = []
     for b in DOCJSON[sid]["blocks"]:
@@ -515,8 +514,8 @@ md(r"""
 | Pipeline (routage, Docling, redressement, corrections, nombres/dates, double lecture, validation) | fait et testé |
 | Outils d'évaluation (métriques, comparaisons, pré-annotation, kappa) | faits et testés |
 | Contrat DocJSON | à valider avec M2 et M3 (9 points dans le README) |
-| Corpus | Cerfa et fiches : `python src/collect.py` ; **JORF à télécharger à la main** (Légifrance renvoie 403) ; 5 scans réels à produire |
-| **Annotation** des 10 documents de dev, puis du test | à faire, à la main (`eval/preannotate.py` donne un brouillon) |
+| Corpus | Cerfa et fiches : `python -m tools.collect` ; **JORF à télécharger à la main** (Légifrance renvoie 403) ; 5 scans réels à produire |
+| **Annotation** des 10 documents de dev, puis du test | à faire, à la main (`eval/m1/preannotate.py` donne un brouillon) |
 | Évaluation sur le vrai corpus | après l'annotation ; le test figé n'est évalué qu'à la fin |
 | Tesseract `fra` | adaptateur écrit, **jamais exécuté** (binaire non installé) |
 | Ordre de lecture multi-colonnes, libellés de champs Cerfa | limites connues, non corrigées |

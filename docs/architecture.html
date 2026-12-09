@@ -114,7 +114,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
 <thead><tr><th>Module</th><th>Fait</th><th>À faire</th><th>Points ouverts</th></tr></thead>
 <tbody>
 <tr><td>M1</td><td>Pipeline complet (PyMuPDF, Docling, RapidOCR), entrée image, règles R1–R7 et R5b, nombres et dates, validation par schéma, outils d'évaluation</td><td>Évaluer sur les documents de développement annotés</td><td>Texte imprimé sur une grande image perdu ; pas de niveaux de titres ; ordre de lecture des Cerfa à plusieurs colonnes</td></tr>
-<tr><td>M2</td><td>Extraction des faits (<code>m2/facts.py</code>), vérificateur à règles (<code>m2/verify.py</code>), juge LLM qwen3.8-27b (<code>m2/judge.py</code>), appel Groq (<code>m2/llm.py</code>)</td><td>Générateur gpt-oss-120b et prompt, boucle générer → vérifier → réessayer, sortie <code>outputs/m2/&lt;doc_id&gt;.json</code>, essai sur environ 30 paragraphes</td><td>Le juge est un modèle « Preview » chez Groq : il peut être retiré (modèle changeable par <code>M2_JUDGE_MODEL</code>)</td></tr>
+<tr><td>M2</td><td>Extraction des faits (<code>core/facts.py</code>), vérificateur à règles (<code>m2/verify.py</code>), juge LLM qwen3.8-27b (<code>m2/judge.py</code>), appel Groq (<code>core/llm.py</code>)</td><td>Générateur gpt-oss-120b et prompt, boucle générer → vérifier → réessayer, sortie <code>outputs/m2/&lt;doc_id&gt;.json</code>, essai sur environ 30 paragraphes</td><td>Le juge est un modèle « Preview » chez Groq : il peut être retiré (modèle changeable par <code>M2_JUDGE_MODEL</code>)</td></tr>
 <tr><td>M3</td><td>—</td><td>Index et recherche dans les blocs, réponses avec citations (page, block_id), interface accessible, voix (Whisper via Groq pour l'écoute, Piper en local pour la lecture : licences à vérifier)</td><td>Choix techniques à valider lors de la phase 4</td></tr>
 </tbody>
 </table>
@@ -123,7 +123,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
 <section class="band">
 <h2>Ce qui dépend de toi</h2>
 <ul class="todo-me">
-<li>Corriger <code>eval/annotations/fr_sp_003.jsonl</code> : il est encore identique au brouillon, donc ses scores parfaits ne valent rien.</li>
+<li>Corriger <code>eval/m1/annotations/fr_sp_003.jsonl</code> : il est encore identique au brouillon, donc ses scores parfaits ne valent rien.</li>
 <li>Annoter 3 ou 4 documents de développement pour mesurer M1 sur de vrais documents.</li>
 <li>Ne pas ouvrir les 30 documents de test avant l'évaluation finale.</li>
 </ul>

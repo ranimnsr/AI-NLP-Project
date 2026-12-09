@@ -6,7 +6,7 @@
 `run_eval.py` compare les configurations `pymupdf` (référence sans IA), `docling` et `full`,
 par route (natif / scan). Les documents `test` de `data/sources.csv` sont exclus sauf `--include-test`.
 
-## Métriques (eval/metrics.py)
+## Métriques (eval/m1/metrics.py)
 
 Chaque métrique répond à une question sur la sortie DocJSON. Les 7 premières sont les principales.
 
@@ -21,7 +21,7 @@ Chaque métrique répond à une question sur la sortie DocJSON. Les 7 premières
 | 7 | Est-ce utilisable ? | sorties valides selon le schéma (`valid` dans `runs.jsonl`) ; **secondes par page**, chargement des modèles exclu | `s_per_page` | 100 % ; le plus bas |
 | 8 | L'ordre de lecture est-il bon ? | distance d'édition normalisée entre les ordres des blocs appariés | `order_distance` | 0 |
 | 9 | Le texte de chaque bloc est-il juste ? | CER calculé bloc par bloc (blocs appariés) | `cer_blocks` | 0 |
-| 10 | Les annotations sont-elles fiables ? | **kappa de Cohen** sur les types, entre deux annotateurs (`eval/kappa.py`, 20 % des documents) | — | ≥ 0,8 |
+| 10 | Les annotations sont-elles fiables ? | **kappa de Cohen** sur les types, entre deux annotateurs (`eval/m1/kappa.py`, 20 % des documents) | — | ≥ 0,8 |
 
 Sans boîtes de référence (un scan évalué avec l'annotation de son document source, colonne `derive_de`),
 seules les métriques 1, 5, 6 et 7 sont calculées.

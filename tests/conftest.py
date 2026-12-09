@@ -1,6 +1,1 @@
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))   # Module 1 (imports « plats » : import route, ...)
-sys.path.insert(0, str(ROOT))           # paquets m2/, common/ ...
+"""Le dossier racine est ajouté au chemin par pytest.ini (pythonpath = .)."""
